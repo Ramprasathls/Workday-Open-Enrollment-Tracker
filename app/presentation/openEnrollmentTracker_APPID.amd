@@ -1,0 +1,412 @@
+{
+    "tasks": [
+        {
+            "id": "home",
+            "routingPattern": "/",
+            "page": {
+                "id": "home"
+            }
+        },
+        {
+            "id": "createEnrollmentCycle",
+            "routingPattern": "/enrollmentCycles/create",
+            "page": {
+                "id": "createEnrollmentCycle"
+            }
+        },
+        {
+            "id": "viewEnrollmentCycle",
+            "routingPattern": "/enrollmentCycles/{cycleId}",
+            "page": {
+                "id": "viewEnrollmentCycle"
+            }
+        },
+        {
+            "id": "editEnrollmentCycle",
+            "routingPattern": "/enrollmentCycles/{cycleId}/edit",
+            "page": {
+                "id": "editEnrollmentCycle"
+            }
+        },
+        {
+            "id": "addBenefitsProvider",
+            "routingPattern": "/enrollmentCycles/{cycleId}/providers/add",
+            "page": {
+                "id": "addBenefitsProvider"
+            }
+        },
+        {
+            "id": "editBenefitsProvider",
+            "routingPattern": "/enrollmentCycles/{cycleId}/providers/{providerId}/edit",
+            "page": {
+                "id": "editBenefitsProvider"
+            }
+        },
+        {
+            "id": "deleteBenefitsProvider",
+            "routingPattern": "/enrollmentCycles/{cycleId}/providers/{providerId}/delete",
+            "page": {
+                "id": "deleteBenefitsProvider"
+            }
+        },
+        {
+            "id": "addBenefitsPlan",
+            "routingPattern": "/enrollmentCycles/{cycleId}/plans/add",
+            "page": {
+                "id": "addBenefitsPlan"
+            }
+        },
+        {
+            "id": "editBenefitsPlan",
+            "routingPattern": "/enrollmentCycles/{cycleId}/plans/{planId}/edit",
+            "page": {
+                "id": "editBenefitsPlan"
+            }
+        },
+        {
+            "id": "deleteBenefitsPlan",
+            "routingPattern": "/enrollmentCycles/{cycleId}/plans/{planId}/delete",
+            "page": {
+                "id": "deleteBenefitsPlan"
+            }
+        },
+        {
+            "id": "deleteEnrollmentCycle",
+            "routingPattern": "/enrollmentCycles/{cycleId}/delete",
+            "page": {
+                "id": "deleteEnrollmentCycle"
+            }
+        },
+        {
+            "id": "deleteRateSheet",
+            "routingPattern": "/enrollmentCycles/{cycleId}/plans/{planId}/rateSheets/{rateSheetId}/delete",
+            "page": {
+                "id": "deleteRateSheet"
+            }
+        },
+        {
+            "id": "addBenefitGroup",
+            "routingPattern": "/enrollmentCycles/{cycleId}/groups/add",
+            "page": {
+                "id": "addBenefitGroup"
+            }
+        },
+        {
+            "id": "editBenefitGroup",
+            "routingPattern": "/enrollmentCycles/{cycleId}/groups/{groupId}/edit",
+            "page": {
+                "id": "editBenefitGroup"
+            }
+        },
+        {
+            "id": "deleteBenefitGroup",
+            "routingPattern": "/enrollmentCycles/{cycleId}/groups/{groupId}/delete",
+            "page": {
+                "id": "deleteBenefitGroup"
+            }
+        }
+    ],
+    "flowDefinitions": [
+        {
+            "id": "createEnrollmentCycleFlow",
+            "flowSteps": [
+                {
+                    "id": "createStep",
+                    "taskId": "createEnrollmentCycle",
+                    "startsFlow": true,
+                    "transitions": [
+                        {
+                            "order": "a",
+                            "value": "homeAfterCreateStep",
+                            "condition": "true"
+                        }
+                    ]
+                },
+                {
+                    "id": "homeAfterCreateStep",
+                    "taskId": "home",
+                    "endsFlow": true
+                }
+            ]
+        },
+        {
+            "id": "editEnrollmentCycleFlow",
+            "flowSteps": [
+                {
+                    "id": "editCycleStep",
+                    "taskId": "editEnrollmentCycle",
+                    "startsFlow": true,
+                    "transitions": [
+                        {
+                            "order": "a",
+                            "value": "viewAfterEditStep",
+                            "condition": "true"
+                        }
+                    ]
+                },
+                {
+                    "id": "viewAfterEditStep",
+                    "taskId": "viewEnrollmentCycle",
+                    "endsFlow": true
+                }
+            ]
+        },
+        {
+            "id": "addBenefitsProviderFlow",
+            "flowSteps": [
+                {
+                    "id": "addProviderStep",
+                    "taskId": "addBenefitsProvider",
+                    "startsFlow": true,
+                    "transitions": [
+                        {
+                            "order": "a",
+                            "value": "viewAfterProviderStep",
+                            "condition": "true"
+                        }
+                    ]
+                },
+                {
+                    "id": "viewAfterProviderStep",
+                    "taskId": "viewEnrollmentCycle",
+                    "endsFlow": true
+                }
+            ]
+        },
+        {
+            "id": "editBenefitsProviderFlow",
+            "flowSteps": [
+                {
+                    "id": "editProviderStep",
+                    "taskId": "editBenefitsProvider",
+                    "startsFlow": true,
+                    "transitions": [
+                        {
+                            "order": "a",
+                            "value": "viewAfterProviderEditStep",
+                            "condition": "true"
+                        }
+                    ]
+                },
+                {
+                    "id": "viewAfterProviderEditStep",
+                    "taskId": "viewEnrollmentCycle",
+                    "endsFlow": true
+                }
+            ]
+        },
+        {
+            "id": "deleteBenefitsProviderFlow",
+            "flowSteps": [
+                {
+                    "id": "deleteProviderStep",
+                    "taskId": "deleteBenefitsProvider",
+                    "startsFlow": true,
+                    "transitions": [
+                        {
+                            "order": "a",
+                            "value": "viewAfterProviderDeleteStep",
+                            "condition": "true"
+                        }
+                    ]
+                },
+                {
+                    "id": "viewAfterProviderDeleteStep",
+                    "taskId": "viewEnrollmentCycle",
+                    "endsFlow": true
+                }
+            ]
+        },
+        {
+            "id": "addBenefitsPlansFlow",
+            "flowSteps": [
+                {
+                    "id": "addPlanStep",
+                    "taskId": "addBenefitsPlan",
+                    "startsFlow": true,
+                    "transitions": [
+                        {
+                            "order": "a",
+                            "value": "viewAfterPlanStep",
+                            "condition": "true"
+                        }
+                    ]
+                },
+                {
+                    "id": "viewAfterPlanStep",
+                    "taskId": "viewEnrollmentCycle",
+                    "endsFlow": true
+                }
+            ]
+        },
+        {
+            "id": "editBenefitsPlanFlow",
+            "flowSteps": [
+                {
+                    "id": "editPlanStep",
+                    "taskId": "editBenefitsPlan",
+                    "startsFlow": true,
+                    "transitions": [
+                        {
+                            "order": "a",
+                            "value": "viewAfterPlanEditStep",
+                            "condition": "true"
+                        }
+                    ]
+                },
+                {
+                    "id": "viewAfterPlanEditStep",
+                    "taskId": "viewEnrollmentCycle",
+                    "endsFlow": true
+                }
+            ]
+        },
+        {
+            "id": "deleteBenefitsPlanFlow",
+            "flowSteps": [
+                {
+                    "id": "deletePlanStep",
+                    "taskId": "deleteBenefitsPlan",
+                    "startsFlow": true,
+                    "transitions": [
+                        {
+                            "order": "a",
+                            "value": "viewAfterPlanDeleteStep",
+                            "condition": "true"
+                        }
+                    ]
+                },
+                {
+                    "id": "viewAfterPlanDeleteStep",
+                    "taskId": "viewEnrollmentCycle",
+                    "endsFlow": true
+                }
+            ]
+        },
+        {
+            "id": "deleteEnrollmentCycleFlow",
+            "flowSteps": [
+                {
+                    "id": "deleteCycleStep",
+                    "taskId": "deleteEnrollmentCycle",
+                    "startsFlow": true,
+                    "transitions": [
+                        {
+                            "order": "a",
+                            "value": "homeAfterDeleteStep",
+                            "condition": "true"
+                        }
+                    ]
+                },
+                {
+                    "id": "homeAfterDeleteStep",
+                    "taskId": "home",
+                    "endsFlow": true
+                }
+            ]
+        },
+        {
+            "id": "addBenefitGroupFlow",
+            "flowSteps": [
+                {
+                    "id": "addGroupStep",
+                    "taskId": "addBenefitGroup",
+                    "startsFlow": true,
+                    "transitions": [
+                        {
+                            "order": "a",
+                            "value": "viewAfterGroupStep",
+                            "condition": "true"
+                        }
+                    ]
+                },
+                {
+                    "id": "viewAfterGroupStep",
+                    "taskId": "viewEnrollmentCycle",
+                    "endsFlow": true
+                }
+            ]
+        },
+        {
+            "id": "editBenefitGroupFlow",
+            "flowSteps": [
+                {
+                    "id": "editGroupStep",
+                    "taskId": "editBenefitGroup",
+                    "startsFlow": true,
+                    "transitions": [
+                        {
+                            "order": "a",
+                            "value": "viewAfterGroupEditStep",
+                            "condition": "true"
+                        }
+                    ]
+                },
+                {
+                    "id": "viewAfterGroupEditStep",
+                    "taskId": "viewEnrollmentCycle",
+                    "endsFlow": true
+                }
+            ]
+        },
+        {
+            "id": "deleteBenefitGroupFlow",
+            "flowSteps": [
+                {
+                    "id": "deleteGroupStep",
+                    "taskId": "deleteBenefitGroup",
+                    "startsFlow": true,
+                    "transitions": [
+                        {
+                            "order": "a",
+                            "value": "viewAfterGroupDeleteStep",
+                            "condition": "true"
+                        }
+                    ]
+                },
+                {
+                    "id": "viewAfterGroupDeleteStep",
+                    "taskId": "viewEnrollmentCycle",
+                    "endsFlow": true
+                }
+            ]
+        },
+        {
+            "id": "deleteRateSheetFlow",
+            "flowSteps": [
+                {
+                    "id": "deleteRateSheetStep",
+                    "taskId": "deleteRateSheet",
+                    "startsFlow": true,
+                    "transitions": [
+                        {
+                            "order": "a",
+                            "value": "viewAfterRateSheetDeleteStep",
+                            "condition": "true"
+                        }
+                    ]
+                },
+                {
+                    "id": "viewAfterRateSheetDeleteStep",
+                    "taskId": "editBenefitsPlan",
+                    "endsFlow": true
+                }
+            ]
+        }
+    ],
+    "applicationId": "openEnrollmentTracker_APPID",
+    "dataProviders": [
+        {
+            "key": "app",
+            "value": "<% apiGatewayEndpoint + '/apps/' + site.applicationId + '/v1/' %>"
+        },
+        {
+            "key": "workday-staffing",
+            "value": "<% apiGatewayEndpoint + '/staffing/v1/' %>"
+        },
+        {
+            "key": "workday-wql",
+            "value": "<% apiGatewayEndpoint + '/wql/v1/' %>"
+        }
+    ]
+}

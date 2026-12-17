@@ -1,0 +1,60 @@
+{
+  "id": 1,
+  "name": "EnrollmentCycle",
+  "label": "Enrollment Cycle",
+  "defaultSecurityDomains": [
+    "OpenEnrollmentData"
+  ],
+  "defaultCollection": {
+    "name": "enrollmentCycles",
+    "label": "Enrollment Cycles"
+  },
+  "fields": [
+    {
+      "id": 1,
+      "name": "year",
+      "type": "TEXT",
+      "isReferenceId": false,
+      "useForDisplay": false,
+      "isPurgeable": false,
+      "enableIndex": false,
+      "enableSearch": false
+    },
+    {
+      "id": 2,
+      "name": "enrollmentWindowStart",
+      "type": "DATE",
+      "isPurgeable": false,
+      "enableIndex": false,
+      "precision": "DAY"
+    },
+    {
+      "id": 3,
+      "name": "enrollmentWindowEnd",
+      "type": "DATE",
+      "isPurgeable": false,
+      "enableIndex": false,
+      "precision": "DAY"
+    },
+    {
+      "id": 4,
+      "name": "status",
+      "type": "TEXT",
+      "isReferenceId": false,
+      "useForDisplay": false,
+      "isPurgeable": false,
+      "enableIndex": false,
+      "enableSearch": false
+    },
+    {
+      "id": 5,
+      "name": "owner",
+      "type": "SINGLE_INSTANCE",
+      "useForDisplay": false,
+      "isPurgeable": false,
+      "target": "WORKER",
+      "secureByTarget": true,
+      "enableReportingFromTarget": false
+    }
+  ]
+}

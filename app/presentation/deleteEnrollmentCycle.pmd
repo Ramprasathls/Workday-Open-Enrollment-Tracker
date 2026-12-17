@@ -1,0 +1,131 @@
+{
+  "id": "deleteEnrollmentCycle",
+  "securityDomains": ["OpenEnrollmentDelete"],
+  "endPoints": [
+    {
+      "name": "getEnrollmentCycle",
+      "baseUrlType": "app",
+      "url": "<% 'enrollmentCycles/' + routeParams.cycleId %>",
+      "httpMethod": "GET",
+      "authType": "sso",
+      "failOnStatusCodes": [
+        { "code": 400 },
+        { "code": 403 }
+      ]
+    },
+    {
+      "name": "getProviders",
+      "baseUrlType": "app",
+      "url": "<% 'benefitsProviders?enrollmentCycle=' + routeParams.cycleId %>",
+      "httpMethod": "GET",
+      "authType": "sso",
+      "failOnStatusCodes": [
+        { "code": 400 },
+        { "code": 403 }
+      ]
+    },
+    {
+      "name": "getPlans",
+      "baseUrlType": "app",
+      "url": "<% 'benefitsPlans?enrollmentCycle=' + routeParams.cycleId %>",
+      "httpMethod": "GET",
+      "authType": "sso",
+      "failOnStatusCodes": [
+        { "code": 400 },
+        { "code": 403 }
+      ]
+    },
+    {
+      "name": "getGroups",
+      "baseUrlType": "app",
+      "url": "<% 'benefitGroups?enrollmentCycle=' + routeParams.cycleId %>",
+      "httpMethod": "GET",
+      "authType": "sso",
+      "failOnStatusCodes": [
+        { "code": 400 },
+        { "code": 403 }
+      ]
+    }
+  ],
+  "outboundData": {
+    "outboundEndPoints": [
+      {
+        "name": "deleteCycle",
+        "baseUrlType": "app",
+        "url": "<% 'enrollmentCycles/' + routeParams.cycleId %>",
+        "httpMethod": "DELETE",
+        "authType": "sso",
+        "failOnStatusCodes": [
+          { "code": 400 },
+          { "code": 403 },
+          { "code": 500 }
+        ],
+        "responseErrorDetail": {
+          "errorSummary": "<% error %>"
+        }
+      }
+    ]
+  },
+  "onSubmit": "<% var providers = getProviders.data ?? []; var plans = getPlans.data ?? []; var groups = getGroups.data ?? []; if (providers.size() > 0 || plans.size() > 0 || groups.size() > 0) { blockingMsg.setError('Delete this cycle\\'s providers, plans and groups first'); } %>",
+  "presentation": {
+    "cancelOverride": {
+      "taskId": "home"
+    },
+    "title": {
+      "type": "title",
+      "label": "Delete Enrollment Cycle"
+    },
+    "body": {
+      "type": "section",
+      "children": [
+        {
+          "type": "readOnlyText",
+          "value": "Delete this enrollment cycle? This cannot be undone."
+        },
+        {
+          "type": "text",
+          "id": "blockingMsg",
+          "label": "",
+          "value": "",
+          "enabled": "false",
+          "visible": "false"
+        },
+        {
+          "type": "text",
+          "id": "yearView",
+          "label": "Year",
+          "value": "<% getEnrollmentCycle.year %>",
+          "enabled": "false"
+        },
+        {
+          "type": "date",
+          "id": "startView",
+          "label": "Enrollment Window Start",
+          "value": "<% getEnrollmentCycle.enrollmentWindowStart %>",
+          "enabled": "false"
+        },
+        {
+          "type": "date",
+          "id": "endView",
+          "label": "Enrollment Window End",
+          "value": "<% getEnrollmentCycle.enrollmentWindowEnd %>",
+          "enabled": "false"
+        },
+        {
+          "type": "text",
+          "id": "statusView",
+          "label": "Status",
+          "value": "<% getEnrollmentCycle.status %>",
+          "enabled": "false"
+        },
+        {
+          "type": "text",
+          "id": "ownerView",
+          "label": "Owner",
+          "value": "<% getEnrollmentCycle.owner.descriptor %>",
+          "enabled": "false"
+        }
+      ]
+    }
+  }
+}

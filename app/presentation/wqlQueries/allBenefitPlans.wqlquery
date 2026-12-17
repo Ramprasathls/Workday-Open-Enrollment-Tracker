@@ -1,0 +1,4 @@
+{
+  "id": "allBenefitPlans",
+  "query": "SELECT benefitPlan, benefitPlanName, planType FROM allBenefitPlans ORDER BY benefitPlanName"
+}

@@ -1,0 +1,163 @@
+{
+    "id": "home",
+    "securityDomains": ["OpenEnrollmentData"],
+    "endPoints": [
+        {
+            "name": "getAccessCheck",
+            "baseUrlType": "app",
+            "url": "accessChecks",
+            "httpMethod": "GET",
+            "authType": "sso",
+            "failOnStatusCodes": [
+                { "code": 400 },
+                { "code": 403 }
+            ]
+        },
+        {
+            "name": "getEnrollmentCycles",
+            "baseUrlType": "app",
+            "url": "enrollmentCycles",
+            "httpMethod": "GET",
+            "authType": "sso",
+            "failOnStatusCodes": [
+                { "code": 400 },
+                { "code": 403 }
+            ]
+        }
+    ],
+    "presentation": {
+        "title": {
+            "type": "title",
+            "label": "Open Enrollment Tracker"
+        },
+        "body": {
+            "type": "section",
+            "children": [
+                {
+                    "type": "richText",
+                    "value": "Enabling benefits team to prepare and execute open enrollment every year and record the cycle.",
+                    "enabled": "false"
+                },
+                {
+                    "type": "button",
+                    "label": "Create Record",
+                    "action": "PRIMARY",
+                    "taskReference": {
+                        "taskId": "createEnrollmentCycle"
+                    }
+                },
+                {
+                    "type": "grid",
+                    "id": "enrollmentCyclesGrid",
+                    "label": "Enrollment Cycles",
+                    "rows": "<% getEnrollmentCycles.data %>",
+                    "rowVariableName": "cycle",
+                    "columns": [
+                        {
+                            "type": "column",
+                            "columnId": "yearColumn",
+                            "label": "Year",
+                            "cellTemplate": {
+                                "type": "text",
+                                "id": "year",
+                                "value": "<% cycle.year %>"
+                            }
+                        },
+                        {
+                            "type": "column",
+                            "columnId": "statusColumn",
+                            "label": "Status",
+                            "cellTemplate": {
+                                "type": "text",
+                                "id": "status",
+                                "value": "<% cycle.status %>"
+                            }
+                        },
+                        {
+                            "type": "column",
+                            "columnId": "startColumn",
+                            "label": "Enrollment Window Start",
+                            "cellTemplate": {
+                                "type": "date",
+                                "id": "enrollmentWindowStart",
+                                "value": "<% cycle.enrollmentWindowStart %>"
+                            }
+                        },
+                        {
+                            "type": "column",
+                            "columnId": "endColumn",
+                            "label": "Enrollment Window End",
+                            "cellTemplate": {
+                                "type": "date",
+                                "id": "enrollmentWindowEnd",
+                                "value": "<% cycle.enrollmentWindowEnd %>"
+                            }
+                        },
+                        {
+                            "type": "column",
+                            "columnId": "ownerColumn",
+                            "label": "Owner",
+                            "cellTemplate": {
+                                "type": "text",
+                                "id": "owner",
+                                "value": "<% cycle.owner.descriptor %>"
+                            }
+                        },
+                        {
+                            "type": "column",
+                            "columnId": "viewColumn",
+                            "label": "View",
+                            "cellTemplate": {
+                                "type": "button",
+                                "id": "viewBtn",
+                                "label": "View",
+                                "action": "LINK",
+                                "taskReference": {
+                                    "taskId": "viewEnrollmentCycle",
+                                    "parameterBindings": {
+                                        "cycleId": "<% cycle.id %>"
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "type": "column",
+                            "columnId": "editColumn",
+                            "label": "Edit",
+                            "cellTemplate": {
+                                "type": "button",
+                                "id": "editBtn",
+                                "label": "Edit",
+                                "action": "LINK",
+                                "taskReference": {
+                                    "taskId": "editEnrollmentCycle",
+                                    "parameterBindings": {
+                                        "cycleId": "<% cycle.id %>"
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "type": "column",
+                            "columnId": "deleteColumn",
+                            "label": "Delete",
+                            "render": "<% !empty(getAccessCheck.data) && getAccessCheck.data.size() > 0 && !empty(getAccessCheck.data[0].canDelete) %>",
+                            "cellTemplate": {
+                                "type": "button",
+                                "id": "deleteBtn",
+                                "label": "Delete",
+                                "action": "LINK",
+                                "taskReference": {
+                                    "taskId": "deleteEnrollmentCycle",
+                                    "parameterBindings": {
+                                        "cycleId": "<% cycle.id %>"
+                                    }
+                                }
+                            }
+                        }
+                    ]
+                }
+            ]
+        }
+    }
+}

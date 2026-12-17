@@ -1,0 +1,96 @@
+{
+  "id": "deleteBenefitGroup",
+  "securityDomains": ["OpenEnrollmentDelete"],
+  "endPoints": [
+    {
+      "name": "getGroup",
+      "baseUrlType": "app",
+      "url": "<% 'benefitGroups/' + routeParams.groupId %>",
+      "httpMethod": "GET",
+      "authType": "sso",
+      "failOnStatusCodes": [
+        { "code": 400 },
+        { "code": 403 }
+      ]
+    }
+  ],
+  "outboundData": {
+    "outboundEndPoints": [
+      {
+        "name": "deleteGroup",
+        "baseUrlType": "app",
+        "url": "<% 'benefitGroups/' + routeParams.groupId %>",
+        "httpMethod": "DELETE",
+        "authType": "sso",
+        "failOnStatusCodes": [
+          { "code": 400 },
+          { "code": 403 },
+          { "code": 500 }
+        ],
+        "responseErrorDetail": {
+          "errorSummary": "<% error %>"
+        }
+      },
+      {
+        "name": "cycleIdVar",
+        "type": "outboundVariable",
+        "variableScope": "flow",
+        "values": [
+          {
+            "outboundPath": "returnCycleId",
+            "value": "<% routeParams.cycleId %>"
+          }
+        ]
+      }
+    ]
+  },
+  "presentation": {
+    "cancelOverride": {
+      "taskId": "viewEnrollmentCycle",
+      "parameterBindings": {
+        "cycleId": "<% routeParams.cycleId %>"
+      }
+    },
+    "title": {
+      "type": "title",
+      "label": "Delete Benefit Group"
+    },
+    "body": {
+      "type": "section",
+      "children": [
+        {
+          "type": "readOnlyText",
+          "value": "Delete this benefit group? This cannot be undone."
+        },
+        {
+          "type": "text",
+          "id": "groupNameView",
+          "label": "Group Name",
+          "value": "<% getGroup.groupName ?? '' %>",
+          "enabled": "false"
+        },
+        {
+          "type": "text",
+          "id": "statusView",
+          "label": "Status",
+          "value": "<% getGroup.status ?? '' %>",
+          "enabled": "false"
+        },
+        {
+          "type": "textArea",
+          "id": "changesView",
+          "label": "Changes/Updates",
+          "value": "<% getGroup.changes ?? '' %>",
+          "enabled": "false"
+        },
+        {
+          "type": "text",
+          "id": "assignedToView",
+          "label": "Assigned To",
+          "value": "<% getGroup.assignedTo.descriptor ?? '' %>",
+          "enabled": "false"
+        }
+      ]
+    }
+  }
+}

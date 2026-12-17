@@ -1,0 +1,122 @@
+{
+  "id": "addBenefitsProvider",
+  "securityDomains": ["OpenEnrollmentData"],
+  "include": ["lists.script"],
+  "endPoints": [
+    {
+      "name": "workerSearch",
+      "baseUrlType": "workday-staffing",
+      "url": "<% 'workers?search=' + instanceListQuery %>",
+      "exclude": "<% empty(instanceListQuery) %>",
+      "authType": "sso",
+      "deferred": "true"
+    },
+    {
+      "name": "approverSearch",
+      "baseUrlType": "workday-staffing",
+      "url": "<% 'workers?search=' + instanceListQuery %>",
+      "exclude": "<% empty(instanceListQuery) %>",
+      "authType": "sso",
+      "deferred": "true"
+    }
+  ],
+  "outboundData": {
+    "outboundEndPoints": [
+      {
+        "name": "newProvider",
+        "baseUrlType": "app",
+        "url": "benefitsProviders",
+        "httpMethod": "POST",
+        "authType": "sso",
+        "onSend": "<% empty assignedTo.value ? (empty approver.value ? {'providerName': providerName.value, 'changes': changes.value ?? '', 'status': status.value[0], 'enrollmentCycle': {'id': routeParams.cycleId}} : {'providerName': providerName.value, 'changes': changes.value ?? '', 'status': status.value[0], 'enrollmentCycle': {'id': routeParams.cycleId}, 'approver': {'id': approver.value[0]}, 'approvedOn': date:format(approvedOn.value, 'yyyy-MM-dd')}) : (empty approver.value ? {'providerName': providerName.value, 'changes': changes.value ?? '', 'status': status.value[0], 'enrollmentCycle': {'id': routeParams.cycleId}, 'assignedTo': {'id': assignedTo.value[0]}} : {'providerName': providerName.value, 'changes': changes.value ?? '', 'status': status.value[0], 'enrollmentCycle': {'id': routeParams.cycleId}, 'assignedTo': {'id': assignedTo.value[0]}, 'approver': {'id': approver.value[0]}, 'approvedOn': date:format(approvedOn.value, 'yyyy-MM-dd')}) %>",
+        "failOnStatusCodes": [
+          { "code": 400 },
+          { "code": 403 },
+          { "code": 500 }
+        ],
+        "responseErrorDetail": {
+          "errorSummary": "<% error %>"
+        }
+      },
+      {
+        "name": "cycleIdVar",
+        "type": "outboundVariable",
+        "variableScope": "flow",
+        "values": [
+          {
+            "outboundPath": "returnCycleId",
+            "value": "<% routeParams.cycleId %>"
+          }
+        ]
+      }
+    ]
+  },
+  "presentation": {
+    "cancelOverride": {
+      "taskId": "viewEnrollmentCycle",
+      "parameterBindings": {
+        "cycleId": "<% routeParams.cycleId %>"
+      }
+    },
+    "title": {
+      "type": "title",
+      "label": "Add Benefits Provider"
+    },
+    "body": {
+      "type": "section",
+      "children": [
+        {
+          "type": "text",
+          "id": "providerName",
+          "label": "Provider/Vendor",
+          "required": "<% true %>",
+          "valueOutBinding": "newProvider.providerName"
+        },
+        {
+          "type": "textArea",
+          "id": "changes",
+          "label": "Changes/Updates",
+          "required": "<% false %>",
+          "valueOutBinding": "newProvider.changes"
+        },
+        {
+          "type": "instanceList",
+          "id": "assignedTo",
+          "label": "Assigned To",
+          "required": "<% false %>",
+          "multiSelect": "false",
+          "values": "<% [] %>",
+          "searchEndPoint": "<% endpoints.workerSearch %>",
+          "searchResultValues": "<% workerSearch.data %>",
+          "valueOutBinding": "newProvider.assignedTo.id"
+        },
+        {
+          "type": "dropdown",
+          "id": "status",
+          "label": "Status",
+          "required": "<% true %>",
+          "values": "<% lists.providerPlanStatusOptions() %>",
+          "valueOutBinding": "newProvider.status"
+        },
+        {
+          "type": "instanceList",
+          "id": "approver",
+          "label": "Approver",
+          "required": "<% false %>",
+          "multiSelect": "false",
+          "values": "<% [] %>",
+          "searchEndPoint": "<% endpoints.approverSearch %>",
+          "searchResultValues": "<% approverSearch.data %>",
+          "valueOutBinding": "newProvider.approver.id"
+        },
+        {
+          "type": "date",
+          "id": "approvedOn",
+          "label": "Approved On",
+          "required": "<% false %>",
+          "valueOutBinding": "newProvider.approvedOn"
+        }
+      ]
+    }
+  }
+}

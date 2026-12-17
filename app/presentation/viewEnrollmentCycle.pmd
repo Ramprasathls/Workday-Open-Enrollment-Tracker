@@ -1,0 +1,1737 @@
+{
+  "id": "viewEnrollmentCycle",
+  "securityDomains": ["OpenEnrollmentData"],
+  "endPoints": [
+    {
+      "name": "getAccessCheck",
+      "baseUrlType": "app",
+      "url": "accessChecks",
+      "httpMethod": "GET",
+      "authType": "sso",
+      "failOnStatusCodes": [
+        { "code": 400 },
+        { "code": 403 }
+      ]
+    },
+    {
+      "name": "getEnrollmentCycle",
+      "baseUrlType": "app",
+      "url": "<% 'enrollmentCycles/' + (routeParams.cycleId ?? flowVariables.returnCycleId) %>",
+      "httpMethod": "GET",
+      "authType": "sso",
+      "failOnStatusCodes": [
+        { "code": 400 },
+        { "code": 403 }
+      ]
+    },
+    {
+      "name": "getBenefitsProviders",
+      "baseUrlType": "app",
+      "url": "<% 'benefitsProviders?enrollmentCycle=' + (routeParams.cycleId ?? flowVariables.returnCycleId) %>",
+      "httpMethod": "GET",
+      "authType": "sso",
+      "failOnStatusCodes": [
+        { "code": 400 },
+        { "code": 403 }
+      ]
+    },
+    {
+      "name": "getBenefitsPlans",
+      "baseUrlType": "app",
+      "url": "<% 'benefitsPlans?enrollmentCycle=' + (routeParams.cycleId ?? flowVariables.returnCycleId) %>",
+      "httpMethod": "GET",
+      "authType": "sso",
+      "failOnStatusCodes": [
+        { "code": 400 },
+        { "code": 403 }
+      ]
+    },
+    {
+      "name": "getBenefitGroups",
+      "baseUrlType": "app",
+      "url": "<% 'benefitGroups?enrollmentCycle=' + (routeParams.cycleId ?? flowVariables.returnCycleId) %>",
+      "httpMethod": "GET",
+      "authType": "sso",
+      "failOnStatusCodes": [
+        { "code": 400 },
+        { "code": 403 }
+      ]
+    },
+    {
+      "name": "getAllRateSheets",
+      "baseUrlType": "app",
+      "url": "planRateSheets",
+      "httpMethod": "GET",
+      "authType": "sso",
+      "failOnStatusCodes": [
+        { "code": 400 },
+        { "code": 403 }
+      ]
+    }
+  ],
+  "presentation": {
+    "title": {
+      "type": "title",
+      "label": "View Enrollment Cycle"
+    },
+    "body": {
+      "type": "section",
+      "children": [
+        {
+          "type": "button",
+          "id": "backToAllCycles",
+          "label": "Back to all enrollment cycles",
+          "action": "AUXILIARY",
+          "taskReference": {
+            "taskId": "home"
+          }
+        },
+        {
+          "type": "text",
+          "id": "year",
+          "label": "Year",
+          "value": "<% getEnrollmentCycle.year %>",
+          "enabled": "false"
+        },
+        {
+          "type": "date",
+          "id": "enrollmentWindowStart",
+          "label": "Enrollment Window Start",
+          "value": "<% getEnrollmentCycle.enrollmentWindowStart %>",
+          "enabled": "false"
+        },
+        {
+          "type": "date",
+          "id": "enrollmentWindowEnd",
+          "label": "Enrollment Window End",
+          "value": "<% getEnrollmentCycle.enrollmentWindowEnd %>",
+          "enabled": "false"
+        },
+        {
+          "type": "text",
+          "id": "status",
+          "label": "Status",
+          "value": "<% getEnrollmentCycle.status %>",
+          "enabled": "false"
+        },
+        {
+          "type": "text",
+          "id": "owner",
+          "label": "Owner",
+          "value": "<% getEnrollmentCycle.owner.descriptor %>",
+          "enabled": "false"
+        },
+        {
+          "type": "button",
+          "id": "editCycleBtn",
+          "label": "Edit Cycle",
+          "action": "SECONDARY",
+          "taskReference": {
+            "taskId": "editEnrollmentCycle",
+            "parameterBindings": {
+              "cycleId": "<% routeParams.cycleId ?? flowVariables.returnCycleId %>"
+            }
+          }
+        },
+        {
+          "type": "button",
+          "id": "deleteCycleBtn",
+          "label": "Delete Cycle",
+          "action": "SECONDARY",
+          "render": "<% !empty(getAccessCheck.data) && getAccessCheck.data.size() > 0 && !empty(getAccessCheck.data[0].canDelete) %>",
+          "taskReference": {
+            "taskId": "deleteEnrollmentCycle",
+            "parameterBindings": {
+              "cycleId": "<% routeParams.cycleId ?? flowVariables.returnCycleId %>"
+            }
+          }
+        },
+        {
+          "type": "fieldSet",
+          "id": "benefitsProviderSection",
+          "title": "Benefits Providers",
+          "children": [
+            {
+              "type": "button",
+              "id": "addProviderBtn",
+              "label": "Add Provider",
+              "action": "PRIMARY",
+              "taskReference": {
+                "taskId": "addBenefitsProvider",
+                "parameterBindings": {
+                  "cycleId": "<% routeParams.cycleId ?? flowVariables.returnCycleId %>"
+                }
+              }
+            },
+            {
+              "type": "grid",
+              "id": "benefitsProviderGrid",
+              "label": "Benefits Providers",
+              "rows": "<% getBenefitsProviders.data ?? [] %>",
+              "rowVariableName": "providerRow",
+              "doNotPutInTab": true,
+              "doNotAdd": true,
+              "doNotRemove": true,
+              "showRowMover": false,
+              "columns": [
+                {
+                  "type": "column",
+                  "columnId": "providerVendorCol",
+                  "label": "Provider/Vendor",
+                  "cellTemplate": {
+                    "type": "text",
+                    "id": "providerVendor",
+                    "label": "Provider/Vendor",
+                    "value": "<% providerRow.providerName ?? '' %>",
+                    "enabled": "false"
+                  }
+                },
+                {
+                  "type": "column",
+                  "columnId": "changesUpdatesCol",
+                  "label": "Changes/Updates",
+                  "cellTemplate": {
+                    "type": "textArea",
+                    "id": "changesUpdatesText",
+                    "label": "Changes/Updates",
+                    "value": "<% providerRow.changes ?? '' %>",
+                    "enabled": "false"
+                  }
+                },
+                {
+                  "type": "column",
+                  "columnId": "assignedToCol",
+                  "label": "Assigned To",
+                  "cellTemplate": {
+                    "type": "text",
+                    "id": "assignedToWorker",
+                    "label": "Assigned To",
+                    "value": "<% providerRow.assignedTo.descriptor ?? '' %>",
+                    "enabled": "false"
+                  }
+                },
+                {
+                  "type": "column",
+                  "columnId": "changeStatusCol",
+                  "label": "Status",
+                  "cellTemplate": {
+                    "type": "text",
+                    "id": "changeStatus",
+                    "label": "Status",
+                    "value": "<% providerRow.status ?? '' %>",
+                    "enabled": "false"
+                  }
+                },
+                {
+                  "type": "column",
+                  "columnId": "providerApproverCol",
+                  "label": "Approver",
+                  "cellTemplate": {
+                    "type": "text",
+                    "id": "providerApprover",
+                    "label": "Approver",
+                    "value": "<% providerRow.approver.descriptor ?? '' %>",
+                    "enabled": "false"
+                  }
+                },
+                {
+                  "type": "column",
+                  "columnId": "providerApprovedOnCol",
+                  "label": "Approved On",
+                  "cellTemplate": {
+                    "type": "date",
+                    "id": "providerApprovedOn",
+                    "label": "Approved On",
+                    "value": "<% providerRow.approvedOn ?? '' %>",
+                    "enabled": "false"
+                  }
+                },
+                {
+                  "type": "column",
+                  "columnId": "providerEditCol",
+                  "label": "Edit",
+                  "cellTemplate": {
+                    "type": "button",
+                    "id": "providerEditBtn",
+                    "label": "Edit",
+                    "action": "AUXILIARY",
+                    "taskReference": {
+                      "taskId": "editBenefitsProvider",
+                      "parameterBindings": {
+                        "cycleId": "<% routeParams.cycleId ?? flowVariables.returnCycleId %>",
+                        "providerId": "<% providerRow.id %>"
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "column",
+                  "columnId": "providerDeleteCol",
+                  "label": "Delete",
+                  "render": "<% !empty(getAccessCheck.data) && getAccessCheck.data.size() > 0 && !empty(getAccessCheck.data[0].canDelete) %>",
+                  "cellTemplate": {
+                    "type": "button",
+                    "id": "providerDeleteBtn",
+                    "label": "Delete",
+                    "action": "AUXILIARY",
+                    "taskReference": {
+                      "taskId": "deleteBenefitsProvider",
+                      "parameterBindings": {
+                        "cycleId": "<% routeParams.cycleId ?? flowVariables.returnCycleId %>",
+                        "providerId": "<% providerRow.id %>"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "fieldSet",
+          "id": "benefitGroupsSection",
+          "title": "Benefit Groups",
+          "children": [
+            {
+              "type": "button",
+              "id": "addGroupBtn",
+              "label": "Add Group",
+              "action": "PRIMARY",
+              "taskReference": {
+                "taskId": "addBenefitGroup",
+                "parameterBindings": {
+                  "cycleId": "<% routeParams.cycleId ?? flowVariables.returnCycleId %>"
+                }
+              }
+            },
+            {
+              "type": "grid",
+              "id": "bgGrid",
+              "label": "Benefit Groups",
+              "rows": "<% getBenefitGroups.data ?? [] %>",
+              "rowVariableName": "bgRow",
+              "doNotPutInTab": true,
+              "doNotAdd": true,
+              "doNotRemove": true,
+              "showRowMover": false,
+              "columns": [
+                {
+                  "type": "column",
+                  "columnId": "bgNameCol",
+                  "label": "Group Name",
+                  "cellTemplate": {
+                    "type": "text",
+                    "id": "bgName",
+                    "label": "Group Name",
+                    "value": "<% bgRow.groupName ?? '' %>",
+                    "enabled": "false"
+                  }
+                },
+                {
+                  "type": "column",
+                  "columnId": "bgChangesCol",
+                  "label": "Changes/Updates",
+                  "cellTemplate": {
+                    "type": "textArea",
+                    "id": "bgChanges",
+                    "label": "Changes/Updates",
+                    "value": "<% bgRow.changes ?? '' %>",
+                    "enabled": "false"
+                  }
+                },
+                {
+                  "type": "column",
+                  "columnId": "bgAssignedCol",
+                  "label": "Assigned To",
+                  "cellTemplate": {
+                    "type": "text",
+                    "id": "bgAssigned",
+                    "label": "Assigned To",
+                    "value": "<% bgRow.assignedTo.descriptor ?? '' %>",
+                    "enabled": "false"
+                  }
+                },
+                {
+                  "type": "column",
+                  "columnId": "bgStatusCol",
+                  "label": "Status",
+                  "cellTemplate": {
+                    "type": "text",
+                    "id": "bgStatus",
+                    "label": "Status",
+                    "value": "<% bgRow.status ?? '' %>",
+                    "enabled": "false"
+                  }
+                },
+                {
+                  "type": "column",
+                  "columnId": "bgApproverCol",
+                  "label": "Approver",
+                  "cellTemplate": {
+                    "type": "text",
+                    "id": "bgApprover",
+                    "label": "Approver",
+                    "value": "<% bgRow.approver.descriptor ?? '' %>",
+                    "enabled": "false"
+                  }
+                },
+                {
+                  "type": "column",
+                  "columnId": "bgApprovedOnCol",
+                  "label": "Approved On",
+                  "cellTemplate": {
+                    "type": "date",
+                    "id": "bgApprovedOn",
+                    "label": "Approved On",
+                    "value": "<% bgRow.approvedOn ?? '' %>",
+                    "enabled": "false"
+                  }
+                },
+                {
+                  "type": "column",
+                  "columnId": "bgEditCol",
+                  "label": "Edit",
+                  "cellTemplate": {
+                    "type": "button",
+                    "id": "bgEditBtn",
+                    "label": "Edit",
+                    "action": "AUXILIARY",
+                    "taskReference": {
+                      "taskId": "editBenefitGroup",
+                      "parameterBindings": {
+                        "cycleId": "<% routeParams.cycleId ?? flowVariables.returnCycleId %>",
+                        "groupId": "<% bgRow.id %>"
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "column",
+                  "columnId": "bgDeleteCol",
+                  "label": "Delete",
+                  "render": "<% !empty(getAccessCheck.data) && getAccessCheck.data.size() > 0 && !empty(getAccessCheck.data[0].canDelete) %>",
+                  "cellTemplate": {
+                    "type": "button",
+                    "id": "bgDeleteBtn",
+                    "label": "Delete",
+                    "action": "AUXILIARY",
+                    "taskReference": {
+                      "taskId": "deleteBenefitGroup",
+                      "parameterBindings": {
+                        "cycleId": "<% routeParams.cycleId ?? flowVariables.returnCycleId %>",
+                        "groupId": "<% bgRow.id %>"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "fieldSet",
+          "id": "benefitsPlansSection",
+          "title": "Benefits Plans",
+          "children": [
+            {
+              "type": "button",
+              "id": "addPlanBtn",
+              "label": "Add Plan",
+              "action": "PRIMARY",
+              "taskReference": {
+                "taskId": "addBenefitsPlan",
+                "parameterBindings": {
+                  "cycleId": "<% routeParams.cycleId ?? flowVariables.returnCycleId %>"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "tabs": [
+      {
+        "type": "section",
+        "id": "healthCarePlansTab",
+        "label": "Health Care Plans",
+        "children": [
+          {
+            "type": "grid",
+            "id": "hcpGrid",
+            "label": "Health Care Plans",
+            "rows": "<% (getBenefitsPlans.data ?? []).filter(p => p.planType == 'Health Care') %>",
+            "rowVariableName": "planRow",
+            "doNotAdd": true,
+            "doNotRemove": true,
+            "showRowMover": false,
+            "columns": [
+              {
+                "type": "column",
+                "columnId": "hcpPlanNameCol",
+                "label": "Plan Name",
+                "cellTemplate": {
+                  "type": "text",
+                  "id": "hcpPlanName",
+                  "label": "Plan Name",
+                  "value": "<% planRow.planName ?? '' %>",
+                  "enabled": "false"
+                }
+              },
+              {
+                "type": "column",
+                "columnId": "hcpChangesCol",
+                "label": "Changes/Updates",
+                "cellTemplate": {
+                  "type": "textArea",
+                  "id": "hcpChanges",
+                  "label": "Changes/Updates",
+                  "value": "<% planRow.changes ?? '' %>",
+                  "enabled": "false"
+                }
+              },
+              {
+                "type": "column",
+                "columnId": "hcpAssignedToCol",
+                "label": "Assigned To",
+                "cellTemplate": {
+                  "type": "text",
+                  "id": "hcpAssignedTo",
+                  "label": "Assigned To",
+                  "value": "<% planRow.assignedTo.descriptor ?? '' %>",
+                  "enabled": "false"
+                }
+              },
+              {
+                "type": "column",
+                "columnId": "hcpStatusCol",
+                "label": "Status",
+                "cellTemplate": {
+                  "type": "text",
+                  "id": "hcpStatus",
+                  "label": "Status",
+                  "value": "<% planRow.status ?? '' %>",
+                  "enabled": "false"
+                }
+              },
+              {
+                "type": "column",
+                "columnId": "hcpApproverCol",
+                "label": "Approver",
+                "cellTemplate": {
+                  "type": "text",
+                  "id": "hcpApprover",
+                  "label": "Approver",
+                  "value": "<% planRow.approver.descriptor ?? '' %>",
+                  "enabled": "false"
+                }
+              },
+              {
+                "type": "column",
+                "columnId": "hcpApprovedOnCol",
+                "label": "Approved On",
+                "cellTemplate": {
+                  "type": "date",
+                  "id": "hcpApprovedOn",
+                  "label": "Approved On",
+                  "value": "<% planRow.approvedOn ?? '' %>",
+                  "enabled": "false"
+                }
+              },
+              {
+                "type": "column",
+                "columnId": "wdHcpCol",
+                "label": "Workday Plan",
+                "cellTemplate": {
+                  "type": "text",
+                  "id": "wdHcpCell",
+                  "label": "Workday Plan",
+                  "value": "<% empty(planRow.workdayPlanId) ? '' : 'Linked' %>",
+                  "enabled": "false"
+                }
+              },
+              {
+                "type": "column",
+                "columnId": "hcpRateChangeCol",
+                "label": "Rate Change",
+                "cellTemplate": {
+                  "type": "text",
+                  "id": "hcpRateChange",
+                  "label": "Rate Change",
+                  "value": "<% planRow.rateChange == 'yes' ? 'Yes' : 'No' %>",
+                  "enabled": "false"
+                }
+              },
+              {
+                "type": "column",
+                "columnId": "hcpRateSheetsCol",
+                "label": "Rate Sheets",
+                "cellTemplate": {
+                  "type": "section",
+                  "id": "hcpRsFilesList",
+                  "children": [
+                    {
+                      "type": "attachmentList",
+                      "id": "hcpRsFile0",
+                      "render": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id).size() > 0 %>",
+                      "attachmentURL": "<% 'https://api.workday.com/apps/' + site.applicationId + '/v1/planRateSheets/' + (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[0].id %>",
+                      "attachmentAuth": "sso",
+                      "attachmentName": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[0].fileName %>",
+                      "attachmentUriTemplate": "[Target]",
+                      "instanceList": [{ "action": "attachment", "descriptor": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[0].fileName %>" }]
+                    },
+                    {
+                      "type": "attachmentList",
+                      "id": "hcpRsFile1",
+                      "render": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id).size() > 1 %>",
+                      "attachmentURL": "<% 'https://api.workday.com/apps/' + site.applicationId + '/v1/planRateSheets/' + (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[1].id %>",
+                      "attachmentAuth": "sso",
+                      "attachmentName": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[1].fileName %>",
+                      "attachmentUriTemplate": "[Target]",
+                      "instanceList": [{ "action": "attachment", "descriptor": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[1].fileName %>" }]
+                    },
+                    {
+                      "type": "attachmentList",
+                      "id": "hcpRsFile2",
+                      "render": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id).size() > 2 %>",
+                      "attachmentURL": "<% 'https://api.workday.com/apps/' + site.applicationId + '/v1/planRateSheets/' + (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[2].id %>",
+                      "attachmentAuth": "sso",
+                      "attachmentName": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[2].fileName %>",
+                      "attachmentUriTemplate": "[Target]",
+                      "instanceList": [{ "action": "attachment", "descriptor": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[2].fileName %>" }]
+                    },
+                    {
+                      "type": "attachmentList",
+                      "id": "hcpRsFile3",
+                      "render": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id).size() > 3 %>",
+                      "attachmentURL": "<% 'https://api.workday.com/apps/' + site.applicationId + '/v1/planRateSheets/' + (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[3].id %>",
+                      "attachmentAuth": "sso",
+                      "attachmentName": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[3].fileName %>",
+                      "attachmentUriTemplate": "[Target]",
+                      "instanceList": [{ "action": "attachment", "descriptor": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[3].fileName %>" }]
+                    },
+                    {
+                      "type": "attachmentList",
+                      "id": "hcpRsFile4",
+                      "render": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id).size() > 4 %>",
+                      "attachmentURL": "<% 'https://api.workday.com/apps/' + site.applicationId + '/v1/planRateSheets/' + (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[4].id %>",
+                      "attachmentAuth": "sso",
+                      "attachmentName": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[4].fileName %>",
+                      "attachmentUriTemplate": "[Target]",
+                      "instanceList": [{ "action": "attachment", "descriptor": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[4].fileName %>" }]
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "column",
+                "columnId": "hcpEditCol",
+                "label": "Edit",
+                "cellTemplate": {
+                  "type": "button",
+                  "id": "hcpEditBtn",
+                  "label": "Edit",
+                  "action": "AUXILIARY",
+                  "taskReference": {
+                    "taskId": "editBenefitsPlan",
+                    "parameterBindings": {
+                      "cycleId": "<% routeParams.cycleId ?? flowVariables.returnCycleId %>",
+                      "planId": "<% planRow.id %>"
+                    }
+                  }
+                }
+              },
+              {
+                "type": "column",
+                "columnId": "hcpDeleteCol",
+                "label": "Delete",
+                "render": "<% !empty(getAccessCheck.data) && getAccessCheck.data.size() > 0 && !empty(getAccessCheck.data[0].canDelete) %>",
+                "cellTemplate": {
+                  "type": "button",
+                  "id": "hcpDeleteBtn",
+                  "label": "Delete",
+                  "action": "AUXILIARY",
+                  "taskReference": {
+                    "taskId": "deleteBenefitsPlan",
+                    "parameterBindings": {
+                      "cycleId": "<% routeParams.cycleId ?? flowVariables.returnCycleId %>",
+                      "planId": "<% planRow.id %>"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "section",
+        "id": "hsaPlansTab",
+        "label": "Health Savings Account Plans",
+        "children": [
+          {
+            "type": "grid",
+            "id": "hsaGrid",
+            "label": "Health Savings Account Plans",
+            "rows": "<% (getBenefitsPlans.data ?? []).filter(p => p.planType == 'Health Savings Account') %>",
+            "rowVariableName": "planRow",
+            "doNotAdd": true,
+            "doNotRemove": true,
+            "showRowMover": false,
+            "columns": [
+              {
+                "type": "column",
+                "columnId": "hsaPlanNameCol",
+                "label": "Plan Name",
+                "cellTemplate": {
+                  "type": "text",
+                  "id": "hsaPlanName",
+                  "label": "Plan Name",
+                  "value": "<% planRow.planName ?? '' %>",
+                  "enabled": "false"
+                }
+              },
+              {
+                "type": "column",
+                "columnId": "hsaChangesCol",
+                "label": "Changes/Updates",
+                "cellTemplate": {
+                  "type": "textArea",
+                  "id": "hsaChanges",
+                  "label": "Changes/Updates",
+                  "value": "<% planRow.changes ?? '' %>",
+                  "enabled": "false"
+                }
+              },
+              {
+                "type": "column",
+                "columnId": "hsaAssignedToCol",
+                "label": "Assigned To",
+                "cellTemplate": {
+                  "type": "text",
+                  "id": "hsaAssignedTo",
+                  "label": "Assigned To",
+                  "value": "<% planRow.assignedTo.descriptor ?? '' %>",
+                  "enabled": "false"
+                }
+              },
+              {
+                "type": "column",
+                "columnId": "hsaStatusCol",
+                "label": "Status",
+                "cellTemplate": {
+                  "type": "text",
+                  "id": "hsaStatus",
+                  "label": "Status",
+                  "value": "<% planRow.status ?? '' %>",
+                  "enabled": "false"
+                }
+              },
+              {
+                "type": "column",
+                "columnId": "hsaApproverCol",
+                "label": "Approver",
+                "cellTemplate": {
+                  "type": "text",
+                  "id": "hsaApprover",
+                  "label": "Approver",
+                  "value": "<% planRow.approver.descriptor ?? '' %>",
+                  "enabled": "false"
+                }
+              },
+              {
+                "type": "column",
+                "columnId": "hsaApprovedOnCol",
+                "label": "Approved On",
+                "cellTemplate": {
+                  "type": "date",
+                  "id": "hsaApprovedOn",
+                  "label": "Approved On",
+                  "value": "<% planRow.approvedOn ?? '' %>",
+                  "enabled": "false"
+                }
+              },
+              {
+                "type": "column",
+                "columnId": "wdHsaCol",
+                "label": "Workday Plan",
+                "cellTemplate": {
+                  "type": "text",
+                  "id": "wdHsaCell",
+                  "label": "Workday Plan",
+                  "value": "<% empty(planRow.workdayPlanId) ? '' : 'Linked' %>",
+                  "enabled": "false"
+                }
+              },
+              {
+                "type": "column",
+                "columnId": "hsaRateChangeCol",
+                "label": "Rate Change",
+                "cellTemplate": {
+                  "type": "text",
+                  "id": "hsaRateChange",
+                  "label": "Rate Change",
+                  "value": "<% planRow.rateChange == 'yes' ? 'Yes' : 'No' %>",
+                  "enabled": "false"
+                }
+              },
+              {
+                "type": "column",
+                "columnId": "hsaRateSheetsCol",
+                "label": "Rate Sheets",
+                "cellTemplate": {
+                  "type": "section",
+                  "id": "hsaRsFilesList",
+                  "children": [
+                    {
+                      "type": "attachmentList",
+                      "id": "hsaRsFile0",
+                      "render": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id).size() > 0 %>",
+                      "attachmentURL": "<% 'https://api.workday.com/apps/' + site.applicationId + '/v1/planRateSheets/' + (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[0].id %>",
+                      "attachmentAuth": "sso",
+                      "attachmentName": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[0].fileName %>",
+                      "attachmentUriTemplate": "[Target]",
+                      "instanceList": [{ "action": "attachment", "descriptor": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[0].fileName %>" }]
+                    },
+                    {
+                      "type": "attachmentList",
+                      "id": "hsaRsFile1",
+                      "render": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id).size() > 1 %>",
+                      "attachmentURL": "<% 'https://api.workday.com/apps/' + site.applicationId + '/v1/planRateSheets/' + (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[1].id %>",
+                      "attachmentAuth": "sso",
+                      "attachmentName": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[1].fileName %>",
+                      "attachmentUriTemplate": "[Target]",
+                      "instanceList": [{ "action": "attachment", "descriptor": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[1].fileName %>" }]
+                    },
+                    {
+                      "type": "attachmentList",
+                      "id": "hsaRsFile2",
+                      "render": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id).size() > 2 %>",
+                      "attachmentURL": "<% 'https://api.workday.com/apps/' + site.applicationId + '/v1/planRateSheets/' + (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[2].id %>",
+                      "attachmentAuth": "sso",
+                      "attachmentName": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[2].fileName %>",
+                      "attachmentUriTemplate": "[Target]",
+                      "instanceList": [{ "action": "attachment", "descriptor": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[2].fileName %>" }]
+                    },
+                    {
+                      "type": "attachmentList",
+                      "id": "hsaRsFile3",
+                      "render": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id).size() > 3 %>",
+                      "attachmentURL": "<% 'https://api.workday.com/apps/' + site.applicationId + '/v1/planRateSheets/' + (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[3].id %>",
+                      "attachmentAuth": "sso",
+                      "attachmentName": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[3].fileName %>",
+                      "attachmentUriTemplate": "[Target]",
+                      "instanceList": [{ "action": "attachment", "descriptor": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[3].fileName %>" }]
+                    },
+                    {
+                      "type": "attachmentList",
+                      "id": "hsaRsFile4",
+                      "render": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id).size() > 4 %>",
+                      "attachmentURL": "<% 'https://api.workday.com/apps/' + site.applicationId + '/v1/planRateSheets/' + (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[4].id %>",
+                      "attachmentAuth": "sso",
+                      "attachmentName": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[4].fileName %>",
+                      "attachmentUriTemplate": "[Target]",
+                      "instanceList": [{ "action": "attachment", "descriptor": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[4].fileName %>" }]
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "column",
+                "columnId": "hsaEditCol",
+                "label": "Edit",
+                "cellTemplate": {
+                  "type": "button",
+                  "id": "hsaEditBtn",
+                  "label": "Edit",
+                  "action": "AUXILIARY",
+                  "taskReference": {
+                    "taskId": "editBenefitsPlan",
+                    "parameterBindings": {
+                      "cycleId": "<% routeParams.cycleId ?? flowVariables.returnCycleId %>",
+                      "planId": "<% planRow.id %>"
+                    }
+                  }
+                }
+              },
+              {
+                "type": "column",
+                "columnId": "hsaDeleteCol",
+                "label": "Delete",
+                "render": "<% !empty(getAccessCheck.data) && getAccessCheck.data.size() > 0 && !empty(getAccessCheck.data[0].canDelete) %>",
+                "cellTemplate": {
+                  "type": "button",
+                  "id": "hsaDeleteBtn",
+                  "label": "Delete",
+                  "action": "AUXILIARY",
+                  "taskReference": {
+                    "taskId": "deleteBenefitsPlan",
+                    "parameterBindings": {
+                      "cycleId": "<% routeParams.cycleId ?? flowVariables.returnCycleId %>",
+                      "planId": "<% planRow.id %>"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "section",
+        "id": "spendingAccountPlansTab",
+        "label": "Spending Account Plans",
+        "children": [
+          {
+            "type": "grid",
+            "id": "saGrid",
+            "label": "Spending Account Plans",
+            "rows": "<% (getBenefitsPlans.data ?? []).filter(p => p.planType == 'Spending Account') %>",
+            "rowVariableName": "planRow",
+            "doNotAdd": true,
+            "doNotRemove": true,
+            "showRowMover": false,
+            "columns": [
+              {
+                "type": "column",
+                "columnId": "saPlanNameCol",
+                "label": "Plan Name",
+                "cellTemplate": {
+                  "type": "text",
+                  "id": "saPlanName",
+                  "label": "Plan Name",
+                  "value": "<% planRow.planName ?? '' %>",
+                  "enabled": "false"
+                }
+              },
+              {
+                "type": "column",
+                "columnId": "saChangesCol",
+                "label": "Changes/Updates",
+                "cellTemplate": {
+                  "type": "textArea",
+                  "id": "saChanges",
+                  "label": "Changes/Updates",
+                  "value": "<% planRow.changes ?? '' %>",
+                  "enabled": "false"
+                }
+              },
+              {
+                "type": "column",
+                "columnId": "saAssignedToCol",
+                "label": "Assigned To",
+                "cellTemplate": {
+                  "type": "text",
+                  "id": "saAssignedTo",
+                  "label": "Assigned To",
+                  "value": "<% planRow.assignedTo.descriptor ?? '' %>",
+                  "enabled": "false"
+                }
+              },
+              {
+                "type": "column",
+                "columnId": "saStatusCol",
+                "label": "Status",
+                "cellTemplate": {
+                  "type": "text",
+                  "id": "saStatus",
+                  "label": "Status",
+                  "value": "<% planRow.status ?? '' %>",
+                  "enabled": "false"
+                }
+              },
+              {
+                "type": "column",
+                "columnId": "saApproverCol",
+                "label": "Approver",
+                "cellTemplate": {
+                  "type": "text",
+                  "id": "saApprover",
+                  "label": "Approver",
+                  "value": "<% planRow.approver.descriptor ?? '' %>",
+                  "enabled": "false"
+                }
+              },
+              {
+                "type": "column",
+                "columnId": "saApprovedOnCol",
+                "label": "Approved On",
+                "cellTemplate": {
+                  "type": "date",
+                  "id": "saApprovedOn",
+                  "label": "Approved On",
+                  "value": "<% planRow.approvedOn ?? '' %>",
+                  "enabled": "false"
+                }
+              },
+              {
+                "type": "column",
+                "columnId": "wdSaCol",
+                "label": "Workday Plan",
+                "cellTemplate": {
+                  "type": "text",
+                  "id": "wdSaCell",
+                  "label": "Workday Plan",
+                  "value": "<% empty(planRow.workdayPlanId) ? '' : 'Linked' %>",
+                  "enabled": "false"
+                }
+              },
+              {
+                "type": "column",
+                "columnId": "saRateChangeCol",
+                "label": "Rate Change",
+                "cellTemplate": {
+                  "type": "text",
+                  "id": "saRateChange",
+                  "label": "Rate Change",
+                  "value": "<% planRow.rateChange == 'yes' ? 'Yes' : 'No' %>",
+                  "enabled": "false"
+                }
+              },
+              {
+                "type": "column",
+                "columnId": "saRateSheetsCol",
+                "label": "Rate Sheets",
+                "cellTemplate": {
+                  "type": "section",
+                  "id": "saRsFilesList",
+                  "children": [
+                    {
+                      "type": "attachmentList",
+                      "id": "saRsFile0",
+                      "render": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id).size() > 0 %>",
+                      "attachmentURL": "<% 'https://api.workday.com/apps/' + site.applicationId + '/v1/planRateSheets/' + (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[0].id %>",
+                      "attachmentAuth": "sso",
+                      "attachmentName": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[0].fileName %>",
+                      "attachmentUriTemplate": "[Target]",
+                      "instanceList": [{ "action": "attachment", "descriptor": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[0].fileName %>" }]
+                    },
+                    {
+                      "type": "attachmentList",
+                      "id": "saRsFile1",
+                      "render": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id).size() > 1 %>",
+                      "attachmentURL": "<% 'https://api.workday.com/apps/' + site.applicationId + '/v1/planRateSheets/' + (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[1].id %>",
+                      "attachmentAuth": "sso",
+                      "attachmentName": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[1].fileName %>",
+                      "attachmentUriTemplate": "[Target]",
+                      "instanceList": [{ "action": "attachment", "descriptor": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[1].fileName %>" }]
+                    },
+                    {
+                      "type": "attachmentList",
+                      "id": "saRsFile2",
+                      "render": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id).size() > 2 %>",
+                      "attachmentURL": "<% 'https://api.workday.com/apps/' + site.applicationId + '/v1/planRateSheets/' + (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[2].id %>",
+                      "attachmentAuth": "sso",
+                      "attachmentName": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[2].fileName %>",
+                      "attachmentUriTemplate": "[Target]",
+                      "instanceList": [{ "action": "attachment", "descriptor": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[2].fileName %>" }]
+                    },
+                    {
+                      "type": "attachmentList",
+                      "id": "saRsFile3",
+                      "render": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id).size() > 3 %>",
+                      "attachmentURL": "<% 'https://api.workday.com/apps/' + site.applicationId + '/v1/planRateSheets/' + (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[3].id %>",
+                      "attachmentAuth": "sso",
+                      "attachmentName": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[3].fileName %>",
+                      "attachmentUriTemplate": "[Target]",
+                      "instanceList": [{ "action": "attachment", "descriptor": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[3].fileName %>" }]
+                    },
+                    {
+                      "type": "attachmentList",
+                      "id": "saRsFile4",
+                      "render": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id).size() > 4 %>",
+                      "attachmentURL": "<% 'https://api.workday.com/apps/' + site.applicationId + '/v1/planRateSheets/' + (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[4].id %>",
+                      "attachmentAuth": "sso",
+                      "attachmentName": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[4].fileName %>",
+                      "attachmentUriTemplate": "[Target]",
+                      "instanceList": [{ "action": "attachment", "descriptor": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[4].fileName %>" }]
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "column",
+                "columnId": "saEditCol",
+                "label": "Edit",
+                "cellTemplate": {
+                  "type": "button",
+                  "id": "saEditBtn",
+                  "label": "Edit",
+                  "action": "AUXILIARY",
+                  "taskReference": {
+                    "taskId": "editBenefitsPlan",
+                    "parameterBindings": {
+                      "cycleId": "<% routeParams.cycleId ?? flowVariables.returnCycleId %>",
+                      "planId": "<% planRow.id %>"
+                    }
+                  }
+                }
+              },
+              {
+                "type": "column",
+                "columnId": "saDeleteCol",
+                "label": "Delete",
+                "render": "<% !empty(getAccessCheck.data) && getAccessCheck.data.size() > 0 && !empty(getAccessCheck.data[0].canDelete) %>",
+                "cellTemplate": {
+                  "type": "button",
+                  "id": "saDeleteBtn",
+                  "label": "Delete",
+                  "action": "AUXILIARY",
+                  "taskReference": {
+                    "taskId": "deleteBenefitsPlan",
+                    "parameterBindings": {
+                      "cycleId": "<% routeParams.cycleId ?? flowVariables.returnCycleId %>",
+                      "planId": "<% planRow.id %>"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "section",
+        "id": "insurancePlansTab",
+        "label": "Insurance Plans",
+        "children": [
+          {
+            "type": "grid",
+            "id": "insGrid",
+            "label": "Insurance Plans",
+            "rows": "<% (getBenefitsPlans.data ?? []).filter(p => p.planType == 'Insurance') %>",
+            "rowVariableName": "planRow",
+            "doNotAdd": true,
+            "doNotRemove": true,
+            "showRowMover": false,
+            "columns": [
+              {
+                "type": "column",
+                "columnId": "insPlanNameCol",
+                "label": "Plan Name",
+                "cellTemplate": {
+                  "type": "text",
+                  "id": "insPlanName",
+                  "label": "Plan Name",
+                  "value": "<% planRow.planName ?? '' %>",
+                  "enabled": "false"
+                }
+              },
+              {
+                "type": "column",
+                "columnId": "insChangesCol",
+                "label": "Changes/Updates",
+                "cellTemplate": {
+                  "type": "textArea",
+                  "id": "insChanges",
+                  "label": "Changes/Updates",
+                  "value": "<% planRow.changes ?? '' %>",
+                  "enabled": "false"
+                }
+              },
+              {
+                "type": "column",
+                "columnId": "insAssignedToCol",
+                "label": "Assigned To",
+                "cellTemplate": {
+                  "type": "text",
+                  "id": "insAssignedTo",
+                  "label": "Assigned To",
+                  "value": "<% planRow.assignedTo.descriptor ?? '' %>",
+                  "enabled": "false"
+                }
+              },
+              {
+                "type": "column",
+                "columnId": "insStatusCol",
+                "label": "Status",
+                "cellTemplate": {
+                  "type": "text",
+                  "id": "insStatus",
+                  "label": "Status",
+                  "value": "<% planRow.status ?? '' %>",
+                  "enabled": "false"
+                }
+              },
+              {
+                "type": "column",
+                "columnId": "insApproverCol",
+                "label": "Approver",
+                "cellTemplate": {
+                  "type": "text",
+                  "id": "insApprover",
+                  "label": "Approver",
+                  "value": "<% planRow.approver.descriptor ?? '' %>",
+                  "enabled": "false"
+                }
+              },
+              {
+                "type": "column",
+                "columnId": "insApprovedOnCol",
+                "label": "Approved On",
+                "cellTemplate": {
+                  "type": "date",
+                  "id": "insApprovedOn",
+                  "label": "Approved On",
+                  "value": "<% planRow.approvedOn ?? '' %>",
+                  "enabled": "false"
+                }
+              },
+              {
+                "type": "column",
+                "columnId": "wdInsCol",
+                "label": "Workday Plan",
+                "cellTemplate": {
+                  "type": "text",
+                  "id": "wdInsCell",
+                  "label": "Workday Plan",
+                  "value": "<% empty(planRow.workdayPlanId) ? '' : 'Linked' %>",
+                  "enabled": "false"
+                }
+              },
+              {
+                "type": "column",
+                "columnId": "insRateChangeCol",
+                "label": "Rate Change",
+                "cellTemplate": {
+                  "type": "text",
+                  "id": "insRateChange",
+                  "label": "Rate Change",
+                  "value": "<% planRow.rateChange == 'yes' ? 'Yes' : 'No' %>",
+                  "enabled": "false"
+                }
+              },
+              {
+                "type": "column",
+                "columnId": "insRateSheetsCol",
+                "label": "Rate Sheets",
+                "cellTemplate": {
+                  "type": "section",
+                  "id": "insRsFilesList",
+                  "children": [
+                    {
+                      "type": "attachmentList",
+                      "id": "insRsFile0",
+                      "render": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id).size() > 0 %>",
+                      "attachmentURL": "<% 'https://api.workday.com/apps/' + site.applicationId + '/v1/planRateSheets/' + (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[0].id %>",
+                      "attachmentAuth": "sso",
+                      "attachmentName": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[0].fileName %>",
+                      "attachmentUriTemplate": "[Target]",
+                      "instanceList": [{ "action": "attachment", "descriptor": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[0].fileName %>" }]
+                    },
+                    {
+                      "type": "attachmentList",
+                      "id": "insRsFile1",
+                      "render": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id).size() > 1 %>",
+                      "attachmentURL": "<% 'https://api.workday.com/apps/' + site.applicationId + '/v1/planRateSheets/' + (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[1].id %>",
+                      "attachmentAuth": "sso",
+                      "attachmentName": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[1].fileName %>",
+                      "attachmentUriTemplate": "[Target]",
+                      "instanceList": [{ "action": "attachment", "descriptor": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[1].fileName %>" }]
+                    },
+                    {
+                      "type": "attachmentList",
+                      "id": "insRsFile2",
+                      "render": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id).size() > 2 %>",
+                      "attachmentURL": "<% 'https://api.workday.com/apps/' + site.applicationId + '/v1/planRateSheets/' + (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[2].id %>",
+                      "attachmentAuth": "sso",
+                      "attachmentName": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[2].fileName %>",
+                      "attachmentUriTemplate": "[Target]",
+                      "instanceList": [{ "action": "attachment", "descriptor": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[2].fileName %>" }]
+                    },
+                    {
+                      "type": "attachmentList",
+                      "id": "insRsFile3",
+                      "render": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id).size() > 3 %>",
+                      "attachmentURL": "<% 'https://api.workday.com/apps/' + site.applicationId + '/v1/planRateSheets/' + (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[3].id %>",
+                      "attachmentAuth": "sso",
+                      "attachmentName": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[3].fileName %>",
+                      "attachmentUriTemplate": "[Target]",
+                      "instanceList": [{ "action": "attachment", "descriptor": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[3].fileName %>" }]
+                    },
+                    {
+                      "type": "attachmentList",
+                      "id": "insRsFile4",
+                      "render": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id).size() > 4 %>",
+                      "attachmentURL": "<% 'https://api.workday.com/apps/' + site.applicationId + '/v1/planRateSheets/' + (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[4].id %>",
+                      "attachmentAuth": "sso",
+                      "attachmentName": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[4].fileName %>",
+                      "attachmentUriTemplate": "[Target]",
+                      "instanceList": [{ "action": "attachment", "descriptor": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[4].fileName %>" }]
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "column",
+                "columnId": "insEditCol",
+                "label": "Edit",
+                "cellTemplate": {
+                  "type": "button",
+                  "id": "insEditBtn",
+                  "label": "Edit",
+                  "action": "AUXILIARY",
+                  "taskReference": {
+                    "taskId": "editBenefitsPlan",
+                    "parameterBindings": {
+                      "cycleId": "<% routeParams.cycleId ?? flowVariables.returnCycleId %>",
+                      "planId": "<% planRow.id %>"
+                    }
+                  }
+                }
+              },
+              {
+                "type": "column",
+                "columnId": "insDeleteCol",
+                "label": "Delete",
+                "render": "<% !empty(getAccessCheck.data) && getAccessCheck.data.size() > 0 && !empty(getAccessCheck.data[0].canDelete) %>",
+                "cellTemplate": {
+                  "type": "button",
+                  "id": "insDeleteBtn",
+                  "label": "Delete",
+                  "action": "AUXILIARY",
+                  "taskReference": {
+                    "taskId": "deleteBenefitsPlan",
+                    "parameterBindings": {
+                      "cycleId": "<% routeParams.cycleId ?? flowVariables.returnCycleId %>",
+                      "planId": "<% planRow.id %>"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "section",
+        "id": "retirementSavingsPlansTab",
+        "label": "Retirement Savings Plans",
+        "children": [
+          {
+            "type": "grid",
+            "id": "rspGrid",
+            "label": "Retirement Savings Plans",
+            "rows": "<% (getBenefitsPlans.data ?? []).filter(p => p.planType == 'Retirement Savings') %>",
+            "rowVariableName": "planRow",
+            "doNotAdd": true,
+            "doNotRemove": true,
+            "showRowMover": false,
+            "columns": [
+              {
+                "type": "column",
+                "columnId": "rspPlanNameCol",
+                "label": "Plan Name",
+                "cellTemplate": {
+                  "type": "text",
+                  "id": "rspPlanName",
+                  "label": "Plan Name",
+                  "value": "<% planRow.planName ?? '' %>",
+                  "enabled": "false"
+                }
+              },
+              {
+                "type": "column",
+                "columnId": "rspChangesCol",
+                "label": "Changes/Updates",
+                "cellTemplate": {
+                  "type": "textArea",
+                  "id": "rspChanges",
+                  "label": "Changes/Updates",
+                  "value": "<% planRow.changes ?? '' %>",
+                  "enabled": "false"
+                }
+              },
+              {
+                "type": "column",
+                "columnId": "rspAssignedToCol",
+                "label": "Assigned To",
+                "cellTemplate": {
+                  "type": "text",
+                  "id": "rspAssignedTo",
+                  "label": "Assigned To",
+                  "value": "<% planRow.assignedTo.descriptor ?? '' %>",
+                  "enabled": "false"
+                }
+              },
+              {
+                "type": "column",
+                "columnId": "rspStatusCol",
+                "label": "Status",
+                "cellTemplate": {
+                  "type": "text",
+                  "id": "rspStatus",
+                  "label": "Status",
+                  "value": "<% planRow.status ?? '' %>",
+                  "enabled": "false"
+                }
+              },
+              {
+                "type": "column",
+                "columnId": "rspApproverCol",
+                "label": "Approver",
+                "cellTemplate": {
+                  "type": "text",
+                  "id": "rspApprover",
+                  "label": "Approver",
+                  "value": "<% planRow.approver.descriptor ?? '' %>",
+                  "enabled": "false"
+                }
+              },
+              {
+                "type": "column",
+                "columnId": "rspApprovedOnCol",
+                "label": "Approved On",
+                "cellTemplate": {
+                  "type": "date",
+                  "id": "rspApprovedOn",
+                  "label": "Approved On",
+                  "value": "<% planRow.approvedOn ?? '' %>",
+                  "enabled": "false"
+                }
+              },
+              {
+                "type": "column",
+                "columnId": "wdRspCol",
+                "label": "Workday Plan",
+                "cellTemplate": {
+                  "type": "text",
+                  "id": "wdRspCell",
+                  "label": "Workday Plan",
+                  "value": "<% empty(planRow.workdayPlanId) ? '' : 'Linked' %>",
+                  "enabled": "false"
+                }
+              },
+              {
+                "type": "column",
+                "columnId": "rspRateChangeCol",
+                "label": "Rate Change",
+                "cellTemplate": {
+                  "type": "text",
+                  "id": "rspRateChange",
+                  "label": "Rate Change",
+                  "value": "<% planRow.rateChange == 'yes' ? 'Yes' : 'No' %>",
+                  "enabled": "false"
+                }
+              },
+              {
+                "type": "column",
+                "columnId": "rspRateSheetsCol",
+                "label": "Rate Sheets",
+                "cellTemplate": {
+                  "type": "section",
+                  "id": "rspRsFilesList",
+                  "children": [
+                    {
+                      "type": "attachmentList",
+                      "id": "rspRsFile0",
+                      "render": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id).size() > 0 %>",
+                      "attachmentURL": "<% 'https://api.workday.com/apps/' + site.applicationId + '/v1/planRateSheets/' + (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[0].id %>",
+                      "attachmentAuth": "sso",
+                      "attachmentName": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[0].fileName %>",
+                      "attachmentUriTemplate": "[Target]",
+                      "instanceList": [{ "action": "attachment", "descriptor": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[0].fileName %>" }]
+                    },
+                    {
+                      "type": "attachmentList",
+                      "id": "rspRsFile1",
+                      "render": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id).size() > 1 %>",
+                      "attachmentURL": "<% 'https://api.workday.com/apps/' + site.applicationId + '/v1/planRateSheets/' + (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[1].id %>",
+                      "attachmentAuth": "sso",
+                      "attachmentName": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[1].fileName %>",
+                      "attachmentUriTemplate": "[Target]",
+                      "instanceList": [{ "action": "attachment", "descriptor": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[1].fileName %>" }]
+                    },
+                    {
+                      "type": "attachmentList",
+                      "id": "rspRsFile2",
+                      "render": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id).size() > 2 %>",
+                      "attachmentURL": "<% 'https://api.workday.com/apps/' + site.applicationId + '/v1/planRateSheets/' + (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[2].id %>",
+                      "attachmentAuth": "sso",
+                      "attachmentName": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[2].fileName %>",
+                      "attachmentUriTemplate": "[Target]",
+                      "instanceList": [{ "action": "attachment", "descriptor": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[2].fileName %>" }]
+                    },
+                    {
+                      "type": "attachmentList",
+                      "id": "rspRsFile3",
+                      "render": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id).size() > 3 %>",
+                      "attachmentURL": "<% 'https://api.workday.com/apps/' + site.applicationId + '/v1/planRateSheets/' + (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[3].id %>",
+                      "attachmentAuth": "sso",
+                      "attachmentName": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[3].fileName %>",
+                      "attachmentUriTemplate": "[Target]",
+                      "instanceList": [{ "action": "attachment", "descriptor": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[3].fileName %>" }]
+                    },
+                    {
+                      "type": "attachmentList",
+                      "id": "rspRsFile4",
+                      "render": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id).size() > 4 %>",
+                      "attachmentURL": "<% 'https://api.workday.com/apps/' + site.applicationId + '/v1/planRateSheets/' + (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[4].id %>",
+                      "attachmentAuth": "sso",
+                      "attachmentName": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[4].fileName %>",
+                      "attachmentUriTemplate": "[Target]",
+                      "instanceList": [{ "action": "attachment", "descriptor": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[4].fileName %>" }]
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "column",
+                "columnId": "rspEditCol",
+                "label": "Edit",
+                "cellTemplate": {
+                  "type": "button",
+                  "id": "rspEditBtn",
+                  "label": "Edit",
+                  "action": "AUXILIARY",
+                  "taskReference": {
+                    "taskId": "editBenefitsPlan",
+                    "parameterBindings": {
+                      "cycleId": "<% routeParams.cycleId ?? flowVariables.returnCycleId %>",
+                      "planId": "<% planRow.id %>"
+                    }
+                  }
+                }
+              },
+              {
+                "type": "column",
+                "columnId": "rspDeleteCol",
+                "label": "Delete",
+                "render": "<% !empty(getAccessCheck.data) && getAccessCheck.data.size() > 0 && !empty(getAccessCheck.data[0].canDelete) %>",
+                "cellTemplate": {
+                  "type": "button",
+                  "id": "rspDeleteBtn",
+                  "label": "Delete",
+                  "action": "AUXILIARY",
+                  "taskReference": {
+                    "taskId": "deleteBenefitsPlan",
+                    "parameterBindings": {
+                      "cycleId": "<% routeParams.cycleId ?? flowVariables.returnCycleId %>",
+                      "planId": "<% planRow.id %>"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "section",
+        "id": "additionalBenefitsPlansTab",
+        "label": "Additional Benefits Plans",
+        "children": [
+          {
+            "type": "grid",
+            "id": "abpGrid",
+            "label": "Additional Benefits Plans",
+            "rows": "<% (getBenefitsPlans.data ?? []).filter(p => p.planType == 'Additional Benefits') %>",
+            "rowVariableName": "planRow",
+            "doNotAdd": true,
+            "doNotRemove": true,
+            "showRowMover": false,
+            "columns": [
+              {
+                "type": "column",
+                "columnId": "abpPlanNameCol",
+                "label": "Plan Name",
+                "cellTemplate": {
+                  "type": "text",
+                  "id": "abpPlanName",
+                  "label": "Plan Name",
+                  "value": "<% planRow.planName ?? '' %>",
+                  "enabled": "false"
+                }
+              },
+              {
+                "type": "column",
+                "columnId": "abpChangesCol",
+                "label": "Changes/Updates",
+                "cellTemplate": {
+                  "type": "textArea",
+                  "id": "abpChanges",
+                  "label": "Changes/Updates",
+                  "value": "<% planRow.changes ?? '' %>",
+                  "enabled": "false"
+                }
+              },
+              {
+                "type": "column",
+                "columnId": "abpAssignedToCol",
+                "label": "Assigned To",
+                "cellTemplate": {
+                  "type": "text",
+                  "id": "abpAssignedTo",
+                  "label": "Assigned To",
+                  "value": "<% planRow.assignedTo.descriptor ?? '' %>",
+                  "enabled": "false"
+                }
+              },
+              {
+                "type": "column",
+                "columnId": "abpStatusCol",
+                "label": "Status",
+                "cellTemplate": {
+                  "type": "text",
+                  "id": "abpStatus",
+                  "label": "Status",
+                  "value": "<% planRow.status ?? '' %>",
+                  "enabled": "false"
+                }
+              },
+              {
+                "type": "column",
+                "columnId": "abpApproverCol",
+                "label": "Approver",
+                "cellTemplate": {
+                  "type": "text",
+                  "id": "abpApprover",
+                  "label": "Approver",
+                  "value": "<% planRow.approver.descriptor ?? '' %>",
+                  "enabled": "false"
+                }
+              },
+              {
+                "type": "column",
+                "columnId": "abpApprovedOnCol",
+                "label": "Approved On",
+                "cellTemplate": {
+                  "type": "date",
+                  "id": "abpApprovedOn",
+                  "label": "Approved On",
+                  "value": "<% planRow.approvedOn ?? '' %>",
+                  "enabled": "false"
+                }
+              },
+              {
+                "type": "column",
+                "columnId": "wdAbpCol",
+                "label": "Workday Plan",
+                "cellTemplate": {
+                  "type": "text",
+                  "id": "wdAbpCell",
+                  "label": "Workday Plan",
+                  "value": "<% empty(planRow.workdayPlanId) ? '' : 'Linked' %>",
+                  "enabled": "false"
+                }
+              },
+              {
+                "type": "column",
+                "columnId": "abpRateChangeCol",
+                "label": "Rate Change",
+                "cellTemplate": {
+                  "type": "text",
+                  "id": "abpRateChange",
+                  "label": "Rate Change",
+                  "value": "<% planRow.rateChange == 'yes' ? 'Yes' : 'No' %>",
+                  "enabled": "false"
+                }
+              },
+              {
+                "type": "column",
+                "columnId": "abpRateSheetsCol",
+                "label": "Rate Sheets",
+                "cellTemplate": {
+                  "type": "section",
+                  "id": "abpRsFilesList",
+                  "children": [
+                    {
+                      "type": "attachmentList",
+                      "id": "abpRsFile0",
+                      "render": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id).size() > 0 %>",
+                      "attachmentURL": "<% 'https://api.workday.com/apps/' + site.applicationId + '/v1/planRateSheets/' + (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[0].id %>",
+                      "attachmentAuth": "sso",
+                      "attachmentName": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[0].fileName %>",
+                      "attachmentUriTemplate": "[Target]",
+                      "instanceList": [{ "action": "attachment", "descriptor": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[0].fileName %>" }]
+                    },
+                    {
+                      "type": "attachmentList",
+                      "id": "abpRsFile1",
+                      "render": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id).size() > 1 %>",
+                      "attachmentURL": "<% 'https://api.workday.com/apps/' + site.applicationId + '/v1/planRateSheets/' + (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[1].id %>",
+                      "attachmentAuth": "sso",
+                      "attachmentName": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[1].fileName %>",
+                      "attachmentUriTemplate": "[Target]",
+                      "instanceList": [{ "action": "attachment", "descriptor": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[1].fileName %>" }]
+                    },
+                    {
+                      "type": "attachmentList",
+                      "id": "abpRsFile2",
+                      "render": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id).size() > 2 %>",
+                      "attachmentURL": "<% 'https://api.workday.com/apps/' + site.applicationId + '/v1/planRateSheets/' + (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[2].id %>",
+                      "attachmentAuth": "sso",
+                      "attachmentName": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[2].fileName %>",
+                      "attachmentUriTemplate": "[Target]",
+                      "instanceList": [{ "action": "attachment", "descriptor": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[2].fileName %>" }]
+                    },
+                    {
+                      "type": "attachmentList",
+                      "id": "abpRsFile3",
+                      "render": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id).size() > 3 %>",
+                      "attachmentURL": "<% 'https://api.workday.com/apps/' + site.applicationId + '/v1/planRateSheets/' + (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[3].id %>",
+                      "attachmentAuth": "sso",
+                      "attachmentName": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[3].fileName %>",
+                      "attachmentUriTemplate": "[Target]",
+                      "instanceList": [{ "action": "attachment", "descriptor": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[3].fileName %>" }]
+                    },
+                    {
+                      "type": "attachmentList",
+                      "id": "abpRsFile4",
+                      "render": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id).size() > 4 %>",
+                      "attachmentURL": "<% 'https://api.workday.com/apps/' + site.applicationId + '/v1/planRateSheets/' + (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[4].id %>",
+                      "attachmentAuth": "sso",
+                      "attachmentName": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[4].fileName %>",
+                      "attachmentUriTemplate": "[Target]",
+                      "instanceList": [{ "action": "attachment", "descriptor": "<% (getAllRateSheets.data ?? []).filter(s => !empty(s.benefitsPlan) && s.benefitsPlan.id == planRow.id)[4].fileName %>" }]
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "column",
+                "columnId": "abpEditCol",
+                "label": "Edit",
+                "cellTemplate": {
+                  "type": "button",
+                  "id": "abpEditBtn",
+                  "label": "Edit",
+                  "action": "AUXILIARY",
+                  "taskReference": {
+                    "taskId": "editBenefitsPlan",
+                    "parameterBindings": {
+                      "cycleId": "<% routeParams.cycleId ?? flowVariables.returnCycleId %>",
+                      "planId": "<% planRow.id %>"
+                    }
+                  }
+                }
+              },
+              {
+                "type": "column",
+                "columnId": "abpDeleteCol",
+                "label": "Delete",
+                "render": "<% !empty(getAccessCheck.data) && getAccessCheck.data.size() > 0 && !empty(getAccessCheck.data[0].canDelete) %>",
+                "cellTemplate": {
+                  "type": "button",
+                  "id": "abpDeleteBtn",
+                  "label": "Delete",
+                  "action": "AUXILIARY",
+                  "taskReference": {
+                    "taskId": "deleteBenefitsPlan",
+                    "parameterBindings": {
+                      "cycleId": "<% routeParams.cycleId ?? flowVariables.returnCycleId %>",
+                      "planId": "<% planRow.id %>"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "footer": {
+      "type": "footer",
+      "children": []
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": 6,
+  "name": "AccessCheck",
+  "label": "Access Check",
+  "defaultSecurityDomains": [
+    "OpenEnrollmentData"
+  ],
+  "defaultCollection": {
+    "name": "accessChecks",
+    "label": "Access Checks",
+    "description": "Sentinel records used for field-level security checks"
+  },
+  "fields": [
+    {
+      "id": 1,
+      "name": "canDelete",
+      "type": "BOOLEAN",
+      "label": "Can Delete",
+      "description": "Visible only to users with OpenEnrollmentDelete domain access",
+      "securityDomains": ["OpenEnrollmentDelete"]
+    }
+  ]
+}

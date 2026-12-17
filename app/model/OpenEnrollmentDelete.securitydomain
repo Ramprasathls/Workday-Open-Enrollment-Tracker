@@ -1,0 +1,6 @@
+{
+  "id": 2,
+  "name": "OpenEnrollmentDelete",
+  "label": "Open Enrollment Tracker: Delete",
+  "enabledForPageSecurity": true
+}

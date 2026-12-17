@@ -1,0 +1,37 @@
+var getCycleStatusOptions = function() {
+    [
+        {'id': 'Planning', 'descriptor': 'Planning'},
+        {'id': 'Configuration', 'descriptor': 'Configuration'},
+        {'id': 'Testing', 'descriptor': 'Testing'},
+        {'id': 'Open Enrollment Live', 'descriptor': 'Open Enrollment Live'},
+        {'id': 'Closed', 'descriptor': 'Closed'}
+    ]
+};
+
+var getProviderPlanStatusOptions = function() {
+    [
+        {'id': 'Not Started', 'descriptor': 'Not Started'},
+        {'id': 'In-Progress', 'descriptor': 'In-Progress'},
+        {'id': 'Pending', 'descriptor': 'Pending'},
+        {'id': 'Completed', 'descriptor': 'Completed'},
+        {'id': 'No Longer Considered', 'descriptor': 'No Longer Considered'},
+        {'id': 'Deferred', 'descriptor': 'Deferred'}
+    ]
+};
+
+var getPlanTypeOptions = function() {
+    [
+        {'id': 'Health Care', 'descriptor': 'Health Care'},
+        {'id': 'Health Savings Account', 'descriptor': 'Health Savings Account'},
+        {'id': 'Spending Account', 'descriptor': 'Spending Account'},
+        {'id': 'Insurance', 'descriptor': 'Insurance'},
+        {'id': 'Retirement Savings', 'descriptor': 'Retirement Savings'},
+        {'id': 'Additional Benefits', 'descriptor': 'Additional Benefits'}
+    ]
+};
+
+{
+    'cycleStatusOptions': getCycleStatusOptions,
+    'providerPlanStatusOptions': getProviderPlanStatusOptions,
+    'planTypeOptions': getPlanTypeOptions
+}

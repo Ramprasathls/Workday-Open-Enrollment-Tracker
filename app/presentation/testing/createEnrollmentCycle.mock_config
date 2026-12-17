@@ -1,0 +1,12 @@
+{
+  "mappings": [
+    {
+      "location": { "endPointName": "getExistingCycles", "pmdId": "createEnrollmentCycle" },
+      "mockId": "getExistingCycles"
+    },
+    {
+      "location": { "endPointName": "workerSearch", "pmdId": "createEnrollmentCycle" },
+      "mockId": "workerSearch"
+    }
+  ]
+}

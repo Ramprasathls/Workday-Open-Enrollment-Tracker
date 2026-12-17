@@ -1,0 +1,48 @@
+{
+  "id": 1,
+  "name": "AllEnrollmentCycles",
+  "businessObject": "EnrollmentCycle",
+  "defaultSecurityDomains": [
+    "OpenEnrollmentData"
+  ],
+  "sortConfigs": [
+    {
+      "id": 1,
+      "order": "a",
+      "field": "year",
+      "direction": "ASCENDING"
+    }
+  ],
+  "columns": [
+    {
+      "id": 1,
+      "name": "Year",
+      "order": "a",
+      "field": "year"
+    },
+    {
+      "id": 2,
+      "name": "Enrollment Window Start",
+      "order": "b",
+      "field": "enrollmentWindowStart"
+    },
+    {
+      "id": 3,
+      "name": "Enrollment Window End",
+      "order": "c",
+      "field": "enrollmentWindowEnd"
+    },
+    {
+      "id": 4,
+      "name": "Status",
+      "order": "d",
+      "field": "status"
+    },
+    {
+      "id": 5,
+      "name": "Owner",
+      "order": "e",
+      "field": "owner"
+    }
+  ]
+}

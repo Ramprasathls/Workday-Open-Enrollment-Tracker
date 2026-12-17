@@ -1,0 +1,96 @@
+{
+  "id": "deleteBenefitsProvider",
+  "securityDomains": ["OpenEnrollmentDelete"],
+  "endPoints": [
+    {
+      "name": "getProvider",
+      "baseUrlType": "app",
+      "url": "<% 'benefitsProviders/' + routeParams.providerId %>",
+      "httpMethod": "GET",
+      "authType": "sso",
+      "failOnStatusCodes": [
+        { "code": 400 },
+        { "code": 403 }
+      ]
+    }
+  ],
+  "outboundData": {
+    "outboundEndPoints": [
+      {
+        "name": "deleteProvider",
+        "baseUrlType": "app",
+        "url": "<% 'benefitsProviders/' + routeParams.providerId %>",
+        "httpMethod": "DELETE",
+        "authType": "sso",
+        "failOnStatusCodes": [
+          { "code": 400 },
+          { "code": 403 },
+          { "code": 500 }
+        ],
+        "responseErrorDetail": {
+          "errorSummary": "<% error %>"
+        }
+      },
+      {
+        "name": "cycleIdVar",
+        "type": "outboundVariable",
+        "variableScope": "flow",
+        "values": [
+          {
+            "outboundPath": "returnCycleId",
+            "value": "<% routeParams.cycleId %>"
+          }
+        ]
+      }
+    ]
+  },
+  "presentation": {
+    "cancelOverride": {
+      "taskId": "viewEnrollmentCycle",
+      "parameterBindings": {
+        "cycleId": "<% routeParams.cycleId %>"
+      }
+    },
+    "title": {
+      "type": "title",
+      "label": "Delete Benefits Provider"
+    },
+    "body": {
+      "type": "section",
+      "children": [
+        {
+          "type": "readOnlyText",
+          "value": "Delete this provider? This cannot be undone."
+        },
+        {
+          "type": "text",
+          "id": "providerNameView",
+          "label": "Provider/Vendor",
+          "value": "<% getProvider.providerName ?? '' %>",
+          "enabled": "false"
+        },
+        {
+          "type": "text",
+          "id": "statusView",
+          "label": "Status",
+          "value": "<% getProvider.status ?? '' %>",
+          "enabled": "false"
+        },
+        {
+          "type": "textArea",
+          "id": "changesView",
+          "label": "Changes/Updates",
+          "value": "<% getProvider.changes ?? '' %>",
+          "enabled": "false"
+        },
+        {
+          "type": "text",
+          "id": "assignedToView",
+          "label": "Assigned To",
+          "value": "<% getProvider.assignedTo.descriptor ?? '' %>",
+          "enabled": "false"
+        }
+      ]
+    }
+  }
+}

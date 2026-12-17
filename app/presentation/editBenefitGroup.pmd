@@ -1,0 +1,139 @@
+{
+  "id": "editBenefitGroup",
+  "securityDomains": ["OpenEnrollmentData"],
+  "include": ["lists.script"],
+  "endPoints": [
+    {
+      "name": "getGroup",
+      "baseUrlType": "app",
+      "url": "<% 'benefitGroups/' + routeParams.groupId %>",
+      "httpMethod": "GET",
+      "authType": "sso",
+      "failOnStatusCodes": [
+        { "code": 400 },
+        { "code": 403 }
+      ]
+    },
+    {
+      "name": "workerSearch",
+      "baseUrlType": "workday-staffing",
+      "url": "<% 'workers?search=' + instanceListQuery %>",
+      "exclude": "<% empty(instanceListQuery) %>",
+      "authType": "sso",
+      "deferred": "true"
+    },
+    {
+      "name": "approverSearch",
+      "baseUrlType": "workday-staffing",
+      "url": "<% 'workers?search=' + instanceListQuery %>",
+      "exclude": "<% empty(instanceListQuery) %>",
+      "authType": "sso",
+      "deferred": "true"
+    }
+  ],
+  "outboundData": {
+    "outboundEndPoints": [
+      {
+        "name": "updateGroup",
+        "baseUrlType": "app",
+        "url": "<% 'benefitGroups/' + routeParams.groupId %>",
+        "httpMethod": "PATCH",
+        "authType": "sso",
+        "onSend": "<% empty assignedTo.value ? (empty approver.value ? {'groupName': groupName.value, 'changes': changes.value ?? '', 'status': status.value[0]} : {'groupName': groupName.value, 'changes': changes.value ?? '', 'status': status.value[0], 'approver': {'id': approver.value[0]}, 'approvedOn': date:format(approvedOn.value, 'yyyy-MM-dd')}) : (empty approver.value ? {'groupName': groupName.value, 'changes': changes.value ?? '', 'status': status.value[0], 'assignedTo': {'id': assignedTo.value[0]}} : {'groupName': groupName.value, 'changes': changes.value ?? '', 'status': status.value[0], 'assignedTo': {'id': assignedTo.value[0]}, 'approver': {'id': approver.value[0]}, 'approvedOn': date:format(approvedOn.value, 'yyyy-MM-dd')}) %>",
+        "failOnStatusCodes": [
+          { "code": 400 },
+          { "code": 403 },
+          { "code": 500 }
+        ],
+        "responseErrorDetail": {
+          "errorSummary": "<% error %>"
+        }
+      },
+      {
+        "name": "cycleIdVar",
+        "type": "outboundVariable",
+        "variableScope": "flow",
+        "values": [
+          {
+            "outboundPath": "returnCycleId",
+            "value": "<% routeParams.cycleId %>"
+          }
+        ]
+      }
+    ]
+  },
+  "presentation": {
+    "cancelOverride": {
+      "taskId": "viewEnrollmentCycle",
+      "parameterBindings": {
+        "cycleId": "<% routeParams.cycleId %>"
+      }
+    },
+    "title": {
+      "type": "title",
+      "label": "Edit Benefit Group"
+    },
+    "body": {
+      "type": "section",
+      "children": [
+        {
+          "type": "text",
+          "id": "groupName",
+          "label": "Group Name",
+          "required": "<% true %>",
+          "value": "<% getGroup.groupName %>",
+          "valueOutBinding": "updateGroup.groupName"
+        },
+        {
+          "type": "textArea",
+          "id": "changes",
+          "label": "Changes/Updates",
+          "required": "<% false %>",
+          "value": "<% getGroup.changes %>",
+          "valueOutBinding": "updateGroup.changes"
+        },
+        {
+          "type": "instanceList",
+          "id": "assignedTo",
+          "label": "Assigned To",
+          "required": "<% false %>",
+          "multiSelect": "false",
+          "values": "<% [] %>",
+          "searchEndPoint": "<% endpoints.workerSearch %>",
+          "searchResultValues": "<% workerSearch.data %>",
+          "selectedValues": "<% empty(getGroup.assignedTo) ? [] : [getGroup.assignedTo] %>",
+          "valueOutBinding": "updateGroup.assignedTo.id"
+        },
+        {
+          "type": "dropdown",
+          "id": "status",
+          "label": "Status",
+          "required": "<% true %>",
+          "values": "<% lists.providerPlanStatusOptions() %>",
+          "selectedValues": "<% empty(getGroup.status) ? [] : [getGroup.status] %>",
+          "valueOutBinding": "updateGroup.status"
+        },
+        {
+          "type": "instanceList",
+          "id": "approver",
+          "label": "Approver",
+          "required": "<% false %>",
+          "multiSelect": "false",
+          "values": "<% [] %>",
+          "searchEndPoint": "<% endpoints.approverSearch %>",
+          "searchResultValues": "<% approverSearch.data %>",
+          "selectedValues": "<% empty(getGroup.approver) ? [] : [getGroup.approver] %>",
+          "valueOutBinding": "updateGroup.approver.id"
+        },
+        {
+          "type": "date",
+          "id": "approvedOn",
+          "label": "Approved On",
+          "required": "<% false %>",
+          "value": "<% getGroup.approvedOn %>",
+          "valueOutBinding": "updateGroup.approvedOn"
+        }
+      ]
+    }
+  }
+}

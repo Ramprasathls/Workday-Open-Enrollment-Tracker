@@ -1,0 +1,12 @@
+{
+  "id": "workerSearch",
+  "responseCode": 200,
+  "responseBody": {
+    "data": [
+      { "id": "mock-worker-001", "descriptor": "Alex Johnson" },
+      { "id": "mock-worker-002", "descriptor": "Jordan Lee" },
+      { "id": "mock-worker-003", "descriptor": "Morgan Smith" }
+    ],
+    "total": 3
+  }
+}

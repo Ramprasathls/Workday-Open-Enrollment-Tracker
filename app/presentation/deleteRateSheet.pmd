@@ -1,0 +1,81 @@
+{
+  "id": "deleteRateSheet",
+  "securityDomains": ["OpenEnrollmentDelete"],
+  "endPoints": [
+    {
+      "name": "getRateSheet",
+      "baseUrlType": "app",
+      "url": "<% 'planRateSheets/' + routeParams.rateSheetId %>",
+      "httpMethod": "GET",
+      "authType": "sso",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "failOnStatusCodes": [
+        { "code": 400 },
+        { "code": 403 }
+      ]
+    }
+  ],
+  "outboundData": {
+    "outboundEndPoints": [
+      {
+        "name": "rsDeleteSheet",
+        "baseUrlType": "app",
+        "url": "<% 'planRateSheets/' + routeParams.rateSheetId %>",
+        "httpMethod": "DELETE",
+        "authType": "sso",
+        "failOnStatusCodes": [
+          { "code": 400 },
+          { "code": 403 },
+          { "code": 500 }
+        ],
+        "responseErrorDetail": {
+          "errorSummary": "<% error %>"
+        }
+      },
+      {
+        "name": "cycleIdVar",
+        "type": "outboundVariable",
+        "variableScope": "flow",
+        "values": [
+          {
+            "outboundPath": "returnCycleId",
+            "value": "<% routeParams.cycleId %>"
+          }
+        ]
+      }
+    ]
+  },
+  "presentation": {
+    "cancelOverride": {
+      "taskId": "viewEnrollmentCycle",
+      "parameterBindings": {
+        "cycleId": "<% routeParams.cycleId %>"
+      }
+    },
+    "title": {
+      "type": "title",
+      "label": "Delete Rate Sheet"
+    },
+    "body": {
+      "type": "section",
+      "children": [
+        {
+          "type": "readOnlyText",
+          "value": "Delete this rate sheet? This cannot be undone."
+        },
+        {
+          "type": "text",
+          "id": "rsFileNameView",
+          "label": "File Name",
+          "value": "<% getRateSheet.fileName ?? '' %>",
+          "enabled": "false"
+        }
+      ]
+    }
+  }
+}

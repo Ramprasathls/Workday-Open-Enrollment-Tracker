@@ -1,0 +1,120 @@
+{
+  "id": "editEnrollmentCycle",
+  "securityDomains": ["OpenEnrollmentData"],
+  "include": ["lists.script"],
+  "endPoints": [
+    {
+      "name": "getEnrollmentCycle",
+      "baseUrlType": "app",
+      "url": "<% 'enrollmentCycles/' + routeParams.cycleId %>",
+      "httpMethod": "GET",
+      "authType": "sso",
+      "failOnStatusCodes": [
+        { "code": 400 },
+        { "code": 403 }
+      ]
+    },
+    {
+      "name": "workerSearch",
+      "baseUrlType": "workday-staffing",
+      "url": "<% 'workers?search=' + instanceListQuery %>",
+      "exclude": "<% empty(instanceListQuery) %>",
+      "authType": "sso",
+      "deferred": "true"
+    }
+  ],
+  "outboundData": {
+    "outboundEndPoints": [
+      {
+        "name": "updateEnrollmentCycle",
+        "baseUrlType": "app",
+        "url": "<% 'enrollmentCycles/' + routeParams.cycleId %>",
+        "httpMethod": "PATCH",
+        "authType": "sso",
+        "onSend": "<% empty owner.value ? {'year': year.value, 'enrollmentWindowStart': empty enrollmentWindowStart.value ? null : date:format(enrollmentWindowStart.value, 'yyyy-MM-dd'), 'enrollmentWindowEnd': empty enrollmentWindowEnd.value ? null : date:format(enrollmentWindowEnd.value, 'yyyy-MM-dd'), 'status': status.value[0]} : {'year': year.value, 'enrollmentWindowStart': empty enrollmentWindowStart.value ? null : date:format(enrollmentWindowStart.value, 'yyyy-MM-dd'), 'enrollmentWindowEnd': empty enrollmentWindowEnd.value ? null : date:format(enrollmentWindowEnd.value, 'yyyy-MM-dd'), 'status': status.value[0], 'owner': {'id': owner.value[0]}} %>",
+        "failOnStatusCodes": [
+          { "code": 400 },
+          { "code": 403 },
+          { "code": 500 }
+        ],
+        "responseErrorDetail": {
+          "errorSummary": "<% error %>"
+        }
+      },
+      {
+        "name": "cycleIdVar",
+        "type": "outboundVariable",
+        "variableScope": "flow",
+        "values": [
+          {
+            "outboundPath": "returnCycleId",
+            "value": "<% routeParams.cycleId %>"
+          }
+        ]
+      }
+    ]
+  },
+  "onSubmit": "<% var startVal = enrollmentWindowStart.value; var endVal = enrollmentWindowEnd.value; if (!empty startVal && !empty endVal && date:after(startVal, endVal)) { enrollmentWindowEnd.setError('Enrollment Window End must be on or after Enrollment Window Start'); } %>",
+  "presentation": {
+    "cancelOverride": {
+      "taskId": "viewEnrollmentCycle",
+      "parameterBindings": {
+        "cycleId": "<% routeParams.cycleId %>"
+      }
+    },
+    "title": {
+      "type": "title",
+      "label": "Edit Enrollment Cycle"
+    },
+    "body": {
+      "type": "section",
+      "children": [
+        {
+          "type": "text",
+          "id": "year",
+          "label": "Year",
+          "required": "<% true %>",
+          "value": "<% getEnrollmentCycle.year %>",
+          "valueOutBinding": "updateEnrollmentCycle.year"
+        },
+        {
+          "type": "date",
+          "id": "enrollmentWindowStart",
+          "label": "Enrollment Window Start",
+          "required": "<% true %>",
+          "value": "<% getEnrollmentCycle.enrollmentWindowStart %>",
+          "valueOutBinding": "updateEnrollmentCycle.enrollmentWindowStart"
+        },
+        {
+          "type": "date",
+          "id": "enrollmentWindowEnd",
+          "label": "Enrollment Window End",
+          "required": "<% true %>",
+          "value": "<% getEnrollmentCycle.enrollmentWindowEnd %>",
+          "valueOutBinding": "updateEnrollmentCycle.enrollmentWindowEnd"
+        },
+        {
+          "type": "dropdown",
+          "id": "status",
+          "label": "Status",
+          "required": "<% true %>",
+          "values": "<% lists.cycleStatusOptions() %>",
+          "selectedValues": "<% empty(getEnrollmentCycle.status) ? [] : [getEnrollmentCycle.status] %>",
+          "valueOutBinding": "updateEnrollmentCycle.status"
+        },
+        {
+          "type": "instanceList",
+          "id": "owner",
+          "label": "Owner",
+          "required": "<% true %>",
+          "multiSelect": "false",
+          "values": "<% [] %>",
+          "searchEndPoint": "<% endpoints.workerSearch %>",
+          "searchResultValues": "<% workerSearch.data %>",
+          "selectedValues": "<% empty(getEnrollmentCycle.owner) ? [] : [getEnrollmentCycle.owner] %>",
+          "valueOutBinding": "updateEnrollmentCycle.owner.id"
+        }
+      ]
+    }
+  }
+}

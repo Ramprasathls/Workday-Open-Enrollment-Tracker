@@ -1,0 +1,148 @@
+{
+  "id": "deleteBenefitsPlan",
+  "securityDomains": ["OpenEnrollmentDelete"],
+  "endPoints": [
+    {
+      "name": "getPlan",
+      "baseUrlType": "app",
+      "url": "<% 'benefitsPlans/' + routeParams.planId %>",
+      "httpMethod": "GET",
+      "authType": "sso",
+      "failOnStatusCodes": [
+        { "code": 400 },
+        { "code": 403 }
+      ]
+    },
+    {
+      "name": "getRateSheets",
+      "baseUrlType": "app",
+      "url": "<% 'planRateSheets?benefitsPlan=' + routeParams.planId %>",
+      "httpMethod": "GET",
+      "authType": "sso",
+      "failOnStatusCodes": [
+        { "code": 400 },
+        { "code": 403 }
+      ]
+    }
+  ],
+  "outboundData": {
+    "outboundEndPoints": [
+      {
+        "name": "deletePlan",
+        "baseUrlType": "app",
+        "url": "<% 'benefitsPlans/' + routeParams.planId %>",
+        "httpMethod": "DELETE",
+        "authType": "sso",
+        "failOnStatusCodes": [
+          { "code": 400 },
+          { "code": 403 },
+          { "code": 500 }
+        ],
+        "responseErrorDetail": {
+          "errorSummary": "<% error %>"
+        }
+      },
+      {
+        "name": "cycleIdVar",
+        "type": "outboundVariable",
+        "variableScope": "flow",
+        "values": [
+          {
+            "outboundPath": "returnCycleId",
+            "value": "<% routeParams.cycleId %>"
+          }
+        ]
+      }
+    ]
+  },
+  "onSubmit": "<% !empty(getRateSheets.data) ? rsBlockMsg.setError('Remove this plan\\'s rate sheets first (Edit Plan > Delete on each file)') : true %>",
+  "presentation": {
+    "cancelOverride": {
+      "taskId": "viewEnrollmentCycle",
+      "parameterBindings": {
+        "cycleId": "<% routeParams.cycleId %>"
+      }
+    },
+    "title": {
+      "type": "title",
+      "label": "Delete Benefits Plan"
+    },
+    "body": {
+      "type": "section",
+      "children": [
+        {
+          "type": "readOnlyText",
+          "value": "Delete this plan? This cannot be undone."
+        },
+        {
+          "type": "text",
+          "id": "planTypeView",
+          "label": "Plan Type",
+          "value": "<% getPlan.planType ?? '' %>",
+          "enabled": "false"
+        },
+        {
+          "type": "text",
+          "id": "planNameView",
+          "label": "Plan Name",
+          "value": "<% getPlan.planName ?? '' %>",
+          "enabled": "false"
+        },
+        {
+          "type": "text",
+          "id": "statusView",
+          "label": "Status",
+          "value": "<% getPlan.status ?? '' %>",
+          "enabled": "false"
+        },
+        {
+          "type": "textArea",
+          "id": "changesView",
+          "label": "Changes/Updates",
+          "value": "<% getPlan.changes ?? '' %>",
+          "enabled": "false"
+        },
+        {
+          "type": "text",
+          "id": "assignedToView",
+          "label": "Assigned To",
+          "value": "<% getPlan.assignedTo.descriptor ?? '' %>",
+          "enabled": "false"
+        },
+        {
+          "type": "text",
+          "id": "rsBlockMsg",
+          "label": "Rate Sheets",
+          "value": "<% '' %>",
+          "render": "<% !empty(getRateSheets.data) %>",
+          "enabled": "false"
+        },
+        {
+          "type": "grid",
+          "id": "rsBlockGrid",
+          "label": "Rate Sheets on this Plan",
+          "rows": "<% getRateSheets.data ?? [] %>",
+          "rowVariableName": "rsRow",
+          "doNotAdd": true,
+          "doNotRemove": true,
+          "showRowMover": false,
+          "render": "<% !empty(getRateSheets.data) %>",
+          "columns": [
+            {
+              "type": "column",
+              "columnId": "rsBlockFileNameCol",
+              "label": "File Name",
+              "cellTemplate": {
+                "type": "text",
+                "id": "rsBlockFileName",
+                "label": "File Name",
+                "value": "<% rsRow.fileName ?? '' %>",
+                "enabled": "false"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

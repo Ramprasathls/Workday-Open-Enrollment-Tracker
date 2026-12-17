@@ -1,0 +1,10 @@
+{
+  "title": "Open Enrollment Tracker",
+  "description": "An Extend app for benefits teams to plan and track annual open enrollment changes, connected to Claude through a Workato MCP server.",
+  "type": "Extend App",
+  "components": ["Presentation", "Model", "WQL", "3rd-Party Technology"],
+  "products": ["Workday Extend", "Workday HCM"],
+  "authors": ["Ramprasathls"],
+  "tutorial": "",
+  "source": "community"
+}

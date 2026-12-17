@@ -1,0 +1,21 @@
+{
+  "id": 1,
+  "name": "PlanRateSheet",
+  "label": "Plan Rate Sheet",
+  "defaultSecurityDomains": [
+    "OpenEnrollmentData"
+  ],
+  "defaultCollection": {
+    "name": "planRateSheets",
+    "label": "Plan Rate Sheets"
+  },
+  "fields": [
+    {
+      "id": 1,
+      "name": "benefitsPlan",
+      "label": "Benefits Plan",
+      "type": "SINGLE_INSTANCE",
+      "target": "BenefitsPlan"
+    }
+  ]
+}

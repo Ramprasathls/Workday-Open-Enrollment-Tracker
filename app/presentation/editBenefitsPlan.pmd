@@ -1,0 +1,326 @@
+{
+  "id": "editBenefitsPlan",
+  "securityDomains": ["OpenEnrollmentData"],
+  "include": ["lists.script"],
+  "endPoints": [
+    {
+      "name": "getPlan",
+      "baseUrlType": "app",
+      "url": "<% 'benefitsPlans/' + routeParams.planId %>",
+      "httpMethod": "GET",
+      "authType": "sso",
+      "failOnStatusCodes": [
+        { "code": 400 },
+        { "code": 403 }
+      ]
+    },
+    {
+      "name": "getWorkdayBenefitPlans",
+      "baseUrlType": "workday-wql",
+      "url": "data",
+      "wqlQuery": {
+        "queryId": "allBenefitPlans"
+      },
+      "authType": "sso",
+      "failOnStatusCodes": [
+        { "code": 400 },
+        { "code": 403 }
+      ]
+    },
+    {
+      "name": "workerSearch",
+      "baseUrlType": "workday-staffing",
+      "url": "<% 'workers?search=' + instanceListQuery %>",
+      "exclude": "<% empty(instanceListQuery) %>",
+      "authType": "sso",
+      "deferred": "true"
+    },
+    {
+      "name": "approverSearch",
+      "baseUrlType": "workday-staffing",
+      "url": "<% 'workers?search=' + instanceListQuery %>",
+      "exclude": "<% empty(instanceListQuery) %>",
+      "authType": "sso",
+      "deferred": "true"
+    },
+    {
+      "name": "getRateSheets",
+      "baseUrlType": "app",
+      "url": "<% 'planRateSheets?benefitsPlan=' + routeParams.planId %>",
+      "httpMethod": "GET",
+      "authType": "sso",
+      "failOnStatusCodes": [
+        { "code": 400 },
+        { "code": 403 }
+      ]
+    }
+  ],
+  "outboundData": {
+    "outboundEndPoints": [
+      {
+        "name": "updatePlan",
+        "baseUrlType": "app",
+        "url": "<% 'benefitsPlans/' + routeParams.planId %>",
+        "httpMethod": "PATCH",
+        "authType": "sso",
+        "onSend": "<% wdInWorkday.value[0] == 'no' ? (empty assignedTo.value ? (empty approver.value ? {'planName': planName.value, 'planType': planType.value[0], 'changes': changes.value ?? '', 'status': status.value[0], 'workdayPlanId': '', 'workdayCoverageType': '', 'rateChange': rcRateChange.value[0]} : {'planName': planName.value, 'planType': planType.value[0], 'changes': changes.value ?? '', 'status': status.value[0], 'workdayPlanId': '', 'workdayCoverageType': '', 'rateChange': rcRateChange.value[0], 'approver': {'id': approver.value[0]}, 'approvedOn': date:format(approvedOn.value, 'yyyy-MM-dd')}) : (empty approver.value ? {'planName': planName.value, 'planType': planType.value[0], 'changes': changes.value ?? '', 'status': status.value[0], 'assignedTo': {'id': assignedTo.value[0]}, 'workdayPlanId': '', 'workdayCoverageType': '', 'rateChange': rcRateChange.value[0]} : {'planName': planName.value, 'planType': planType.value[0], 'changes': changes.value ?? '', 'status': status.value[0], 'assignedTo': {'id': assignedTo.value[0]}, 'workdayPlanId': '', 'workdayCoverageType': '', 'rateChange': rcRateChange.value[0], 'approver': {'id': approver.value[0]}, 'approvedOn': date:format(approvedOn.value, 'yyyy-MM-dd')})) : (empty assignedTo.value ? (empty approver.value ? {'planName': (getWorkdayBenefitPlans.data ?? []).filter(p => p.benefitPlan.id == wdBenefitPlan.value[0])[0].benefitPlan.descriptor, 'planType': planType.value[0], 'changes': changes.value ?? '', 'status': status.value[0], 'workdayPlanId': wdBenefitPlan.value[0], 'workdayCoverageType': (getWorkdayBenefitPlans.data ?? []).filter(p => p.benefitPlan.id == wdBenefitPlan.value[0])[0].planType, 'rateChange': rcRateChange.value[0]} : {'planName': (getWorkdayBenefitPlans.data ?? []).filter(p => p.benefitPlan.id == wdBenefitPlan.value[0])[0].benefitPlan.descriptor, 'planType': planType.value[0], 'changes': changes.value ?? '', 'status': status.value[0], 'workdayPlanId': wdBenefitPlan.value[0], 'workdayCoverageType': (getWorkdayBenefitPlans.data ?? []).filter(p => p.benefitPlan.id == wdBenefitPlan.value[0])[0].planType, 'rateChange': rcRateChange.value[0], 'approver': {'id': approver.value[0]}, 'approvedOn': date:format(approvedOn.value, 'yyyy-MM-dd')}) : (empty approver.value ? {'planName': (getWorkdayBenefitPlans.data ?? []).filter(p => p.benefitPlan.id == wdBenefitPlan.value[0])[0].benefitPlan.descriptor, 'planType': planType.value[0], 'changes': changes.value ?? '', 'status': status.value[0], 'assignedTo': {'id': assignedTo.value[0]}, 'workdayPlanId': wdBenefitPlan.value[0], 'workdayCoverageType': (getWorkdayBenefitPlans.data ?? []).filter(p => p.benefitPlan.id == wdBenefitPlan.value[0])[0].planType, 'rateChange': rcRateChange.value[0]} : {'planName': (getWorkdayBenefitPlans.data ?? []).filter(p => p.benefitPlan.id == wdBenefitPlan.value[0])[0].benefitPlan.descriptor, 'planType': planType.value[0], 'changes': changes.value ?? '', 'status': status.value[0], 'assignedTo': {'id': assignedTo.value[0]}, 'workdayPlanId': wdBenefitPlan.value[0], 'workdayCoverageType': (getWorkdayBenefitPlans.data ?? []).filter(p => p.benefitPlan.id == wdBenefitPlan.value[0])[0].planType, 'rateChange': rcRateChange.value[0], 'approver': {'id': approver.value[0]}, 'approvedOn': date:format(approvedOn.value, 'yyyy-MM-dd')})) %>",
+        "failOnStatusCodes": [
+          { "code": 400 },
+          { "code": 403 },
+          { "code": 500 }
+        ],
+        "responseErrorDetail": {
+          "errorSummary": "<% error %>"
+        }
+      },
+      {
+        "name": "cycleIdVar",
+        "type": "outboundVariable",
+        "variableScope": "flow",
+        "values": [
+          {
+            "outboundPath": "returnCycleId",
+            "value": "<% routeParams.cycleId %>"
+          }
+        ]
+      },
+      {
+        "name": "rsUploadRateSheets",
+        "baseUrlType": "app",
+        "url": "planRateSheetsCollection",
+        "httpMethod": "POST",
+        "authType": "sso",
+        "onMultiPartSend": "<%
+          for (var rsFile : self.data.metadata.planRateSheets) {
+            rsFile.put('benefitsPlan', {'id': routeParams.planId});
+          }
+          self.data;
+        %>",
+        "exclude": "<% empty(rsRateSheets.children) %>",
+        "failOnStatusCodes": [
+          { "code": 400 },
+          { "code": 403 },
+          { "code": 500 }
+        ],
+        "responseErrorDetail": {
+          "errorSummary": "<% error %>"
+        }
+      }
+    ]
+  },
+  "onSubmit": "<% (!empty(wdInWorkday.value) && wdInWorkday.value[0] == 'yes' && empty(wdBenefitPlan.value)) ? wdBenefitPlan.setError('Select a Workday Benefit Plan') : ((!empty(wdInWorkday.value) && wdInWorkday.value[0] == 'no' && empty(planName.value)) ? planName.setError('Enter a Plan Name') : true) %>",
+  "presentation": {
+    "cancelOverride": {
+      "taskId": "viewEnrollmentCycle",
+      "parameterBindings": {
+        "cycleId": "<% routeParams.cycleId %>"
+      }
+    },
+    "title": {
+      "type": "title",
+      "label": "Edit Benefits Plan"
+    },
+    "body": {
+      "type": "section",
+      "children": [
+        {
+          "type": "dropdown",
+          "id": "wdInWorkday",
+          "label": "Is this plan already in Workday?",
+          "required": "<% true %>",
+          "values": "<% [{'id': 'yes', 'descriptor': 'Yes'}, {'id': 'no', 'descriptor': 'No'}] %>",
+          "selectedValues": "<% empty(getPlan.workdayPlanId) ? ['no'] : ['yes'] %>",
+          "onChange": "<% wdYesSet.setVisible(!empty(wdInWorkday.value) && wdInWorkday.value[0] == 'yes'); wdNoSet.setVisible(!empty(wdInWorkday.value) && wdInWorkday.value[0] == 'no'); wdBenefitPlan.setRequired(!empty(wdInWorkday.value) && wdInWorkday.value[0] == 'yes'); planName.setRequired(!empty(wdInWorkday.value) && wdInWorkday.value[0] == 'no'); wdBenefitPlan.clearError(); planName.clearError(); %>"
+        },
+        {
+          "type": "fieldSet",
+          "id": "wdYesSet",
+          "visible": "<% !empty(getPlan.workdayPlanId) %>",
+          "children": [
+            {
+              "type": "dropdown",
+              "id": "wdBenefitPlan",
+              "label": "Workday Benefit Plan",
+              "required": "<% !empty(wdInWorkday.value) && wdInWorkday.value[0] == 'yes' %>",
+              "values": "<% (getWorkdayBenefitPlans.data ?? []).map(p => p.benefitPlan) %>",
+              "selectedValues": "<% empty(getPlan.workdayPlanId) ? [] : [getPlan.workdayPlanId] %>",
+              "onChange": "<% wdBenefitPlan.clearError(); %>"
+            },
+            {
+              "type": "text", "enabled": false,
+              "id": "wdCoverageInfo",
+              "label": "Workday Coverage Type",
+              "value": "<% empty(getPlan.workdayCoverageType) ? '(not set)' : getPlan.workdayCoverageType %>"
+            }
+          ]
+        },
+        {
+          "type": "fieldSet",
+          "id": "wdNoSet",
+          "visible": "<% empty(getPlan.workdayPlanId) %>",
+          "children": [
+            {
+              "type": "text",
+              "id": "planName",
+              "label": "Plan Name",
+              "required": "<% !empty(wdInWorkday.value) && wdInWorkday.value[0] == 'no' %>",
+              "value": "<% getPlan.planName %>",
+              "valueOutBinding": "updatePlan.planName",
+              "onChange": "<% planName.clearError(); %>"
+            }
+          ]
+        },
+        {
+          "type": "dropdown",
+          "id": "planType",
+          "label": "Plan Type",
+          "required": "<% true %>",
+          "values": "<% lists.planTypeOptions() %>",
+          "selectedValues": "<% empty(getPlan.planType) ? [] : [getPlan.planType] %>",
+          "valueOutBinding": "updatePlan.planType"
+        },
+        {
+          "type": "textArea",
+          "id": "changes",
+          "label": "Changes/Updates",
+          "required": "<% false %>",
+          "value": "<% getPlan.changes %>",
+          "valueOutBinding": "updatePlan.changes"
+        },
+        {
+          "type": "instanceList",
+          "id": "assignedTo",
+          "label": "Assigned To",
+          "required": "<% false %>",
+          "multiSelect": "false",
+          "values": "<% [] %>",
+          "searchEndPoint": "<% endpoints.workerSearch %>",
+          "searchResultValues": "<% workerSearch.data %>",
+          "selectedValues": "<% empty(getPlan.assignedTo) ? [] : [getPlan.assignedTo] %>",
+          "valueOutBinding": "updatePlan.assignedTo.id"
+        },
+        {
+          "type": "dropdown",
+          "id": "status",
+          "label": "Status",
+          "required": "<% true %>",
+          "values": "<% lists.providerPlanStatusOptions() %>",
+          "selectedValues": "<% empty(getPlan.status) ? [] : [getPlan.status] %>",
+          "valueOutBinding": "updatePlan.status"
+        },
+        {
+          "type": "instanceList",
+          "id": "approver",
+          "label": "Approver",
+          "required": "<% false %>",
+          "multiSelect": "false",
+          "values": "<% [] %>",
+          "searchEndPoint": "<% endpoints.approverSearch %>",
+          "searchResultValues": "<% approverSearch.data %>",
+          "selectedValues": "<% empty(getPlan.approver) ? [] : [getPlan.approver] %>",
+          "valueOutBinding": "updatePlan.approver.id"
+        },
+        {
+          "type": "date",
+          "id": "approvedOn",
+          "label": "Approved On",
+          "required": "<% false %>",
+          "value": "<% getPlan.approvedOn %>",
+          "valueOutBinding": "updatePlan.approvedOn"
+        },
+        {
+          "type": "dropdown",
+          "id": "rcRateChange",
+          "label": "Rate change?",
+          "required": "<% true %>",
+          "values": "<% [{'id': 'yes', 'descriptor': 'Yes'}, {'id': 'no', 'descriptor': 'No'}] %>",
+          "selectedValues": "<% getPlan.rateChange == 'yes' ? ['yes'] : ['no'] %>",
+          "onChange": "<% rsSet.setVisible(!empty(rcRateChange.value) && rcRateChange.value[0] == 'yes'); %>"
+        },
+        {
+          "type": "fieldSet",
+          "id": "rsSet",
+          "visible": "<% getPlan.rateChange == 'yes' %>",
+          "children": [
+            {
+              "type": "grid",
+              "id": "rsExistingGrid",
+              "label": "Existing Rate Sheets",
+              "rows": "<% getRateSheets.data ?? [] %>",
+              "rowVariableName": "rsRow",
+              "doNotAdd": true,
+              "doNotRemove": true,
+              "showRowMover": false,
+              "render": "<% !empty(getRateSheets.data) %>",
+              "columns": [
+                {
+                  "type": "column",
+                  "columnId": "rsFileNameCol",
+                  "label": "File",
+                  "cellTemplate": {
+                    "type": "fileUploader",
+                    "id": "rsFileDisplay",
+                    "enabled": "false",
+                    "singular": false,
+                    "children": [
+                      {
+                        "type": "fileUploaderRow",
+                        "render": "<% !(empty rsRow.fileName) %>",
+                        "attachment": {
+                          "type": "attachmentList",
+                          "attachmentURL": "<% 'https://api.workday.com/apps/' + site.applicationId + '/v1/planRateSheets/' + rsRow.id %>",
+                          "attachmentAuth": "sso",
+                          "attachmentName": "<% rsRow.fileName %>",
+                          "attachmentUriTemplate": "[Target]",
+                          "instanceList": [
+                            {
+                              "action": "attachment",
+                              "descriptor": "<% rsRow.fileName %>"
+                            }
+                          ]
+                        },
+                        "fileName": "<% rsRow.fileName %>",
+                        "fileType": "<% rsRow.contentType.id %>"
+                      }
+                    ],
+                    "fileUploaderRowTemplate": []
+                  }
+                },
+                {
+                  "type": "column",
+                  "columnId": "rsDeleteCol",
+                  "label": "Delete",
+                  "cellTemplate": {
+                    "type": "button",
+                    "id": "rsDeleteBtn",
+                    "label": "Delete",
+                    "action": "AUXILIARY",
+                    "taskReference": {
+                      "taskId": "deleteRateSheet",
+                      "parameterBindings": {
+                        "cycleId": "<% routeParams.cycleId %>",
+                        "planId": "<% routeParams.planId %>",
+                        "rateSheetId": "<% rsRow.id %>"
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "fileUploader",
+              "id": "rsRateSheets",
+              "label": "Upload rate sheets",
+              "required": "<% false %>",
+              "maxFileSize": "10485760",
+              "fileTypes": "pdf,doc,docx,xls,xlsx",
+              "singular": "<% false %>",
+              "valueOutBinding": "<% 'rsUploadRateSheets:planRateSheets' %>",
+              "metadata": "<% {:} %>"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "id": "getExistingCycles",
+  "responseCode": 200,
+  "responseBody": {
+    "data": [],
+    "total": 0
+  }
+}

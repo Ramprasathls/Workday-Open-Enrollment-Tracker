@@ -1,0 +1,105 @@
+{
+  "id": "createEnrollmentCycle",
+  "securityDomains": [
+    "OpenEnrollmentData"
+  ],
+  "include": [
+    "lists.script"
+  ],
+  "endPoints": [
+    {
+      "name": "getExistingCycles",
+      "baseUrlType": "app",
+      "url": "enrollmentCycles",
+      "httpMethod": "GET",
+      "authType": "sso",
+      "failOnStatusCodes": [
+        {
+          "code": 400
+        },
+        {
+          "code": 403
+        }
+      ]
+    },
+    {
+      "name": "workerSearch",
+      "baseUrlType": "workday-staffing",
+      "url": "<% 'workers?search=' + instanceListQuery %>",
+      "exclude": "<% empty(instanceListQuery) %>",
+      "authType": "sso",
+      "deferred": "true"
+    }
+  ],
+  "outboundData": {
+    "outboundEndPoints": [
+      {
+        "name": "newCycle",
+        "baseUrlType": "app",
+        "url": "enrollmentCycles",
+        "httpMethod": "POST",
+        "authType": "sso",
+        "onSend": "<% {'year': year.value, 'enrollmentWindowStart': empty enrollmentWindowStart.value ? null : date:format(enrollmentWindowStart.value, 'yyyy-MM-dd'), 'enrollmentWindowEnd': empty enrollmentWindowEnd.value ? null : date:format(enrollmentWindowEnd.value, 'yyyy-MM-dd'), 'status': status.value[0], 'owner': empty owner.value ? null : {'id': owner.value[0]}} %>",
+        "responseErrorDetail": {
+          "errorSummary": "<% error %>",
+          "errors": "<% errors.map(item => { item.error }); %>"
+        }
+      }
+    ]
+  },
+  "onSubmit": "<% var enteredYear = year.value; var duplicate = getExistingCycles.data.filter(c => { c.year == enteredYear }); if (!empty duplicate && duplicate.size() > 0) { year.setError('An enrollment cycle for this year already exists'); } else { var startVal = enrollmentWindowStart.value; var endVal = enrollmentWindowEnd.value; if (!empty startVal && !empty endVal && date:after(startVal, endVal)) { enrollmentWindowEnd.setError('Enrollment Window End must be on or after Enrollment Window Start'); } } %>",
+  "presentation": {
+    "cancelOverride": {
+      "taskId": "home"
+    },
+    "title": {
+      "type": "title",
+      "label": "Create Enrollment Cycle"
+    },
+    "body": {
+      "type": "section",
+      "children": [
+        {
+          "type": "text",
+          "id": "year",
+          "label": "Year",
+          "required": "<% true %>",
+          "valueOutBinding": "newCycle.year"
+        },
+        {
+          "type": "date",
+          "id": "enrollmentWindowStart",
+          "label": "Enrollment Window Start",
+          "required": "<% true %>",
+          "valueOutBinding": "newCycle.enrollmentWindowStart"
+        },
+        {
+          "type": "date",
+          "id": "enrollmentWindowEnd",
+          "label": "Enrollment Window End",
+          "required": "<% true %>",
+          "valueOutBinding": "newCycle.enrollmentWindowEnd"
+        },
+        {
+          "type": "dropdown",
+          "id": "status",
+          "label": "Status",
+          "required": "<% true %>",
+          "values": "<% lists.cycleStatusOptions() %>",
+          "valueOutBinding": "newCycle.status"
+        },
+        {
+          "type": "instanceList",
+          "id": "owner",
+          "label": "Owner",
+          "required": "<% true %>",
+          "multiSelect": "false",
+          "values": "<% [] %>",
+          "searchEndPoint": "<% endpoints.workerSearch %>",
+          "searchResultValues": "<% workerSearch.data %>",
+          "valueOutBinding": "newCycle.owner.id"
+        }
+      ]
+    }
+  }
+}
