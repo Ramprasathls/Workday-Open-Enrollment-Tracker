@@ -2,13 +2,13 @@
 
 **A Workday Extend app that gives a benefits team one place to plan and run annual open enrollment, plus a Claude connection over a Workato MCP server, so the team can ask questions about the tracker and update it in plain English.**
 
-[![Demo video](https://img.shields.io/badge/Demo-YouTube-red?logo=youtube)](YOUTUBE_LINK)
+[![Demo video](https://img.shields.io/badge/Demo-YouTube-red?logo=youtube)](https://youtu.be/Gg2GGcdNHLc)
 ![Workday Extend](https://img.shields.io/badge/Workday-Extend-0875E1)
 ![Workato](https://img.shields.io/badge/Workato-Enterprise%20MCP-6B2BD9)
 ![Claude](https://img.shields.io/badge/Claude-MCP%20client-D97757)
 ![License: MIT](https://img.shields.io/badge/License-MIT-green)
 
-▶️ **Watch the 8-minute demo on YouTube:** [Open Enrollment Tracker | Workday Extend + Claude via Workato MCP](YOUTUBE_LINK)
+▶️ **Watch the 8-minute demo on YouTube:** [Open Enrollment Tracker | Workday Extend + Claude via Workato MCP](https://youtu.be/Gg2GGcdNHLc)
 
 ## Architecture
 
@@ -82,6 +82,6 @@ Ideas and known gaps are in [ROADMAP.md](ROADMAP.md): approvals through a busine
 ## Author
 
 **Ram Loganda**
-[LinkedIn](https://www.linkedin.com/in/LINKEDIN_HANDLE) · [GitHub](https://github.com/Ramprasathls)
+[LinkedIn](https://www.linkedin.com/in/ramprasathls) · [GitHub](https://github.com/Ramprasathls)
 
 Licensed under the [MIT License](LICENSE).
