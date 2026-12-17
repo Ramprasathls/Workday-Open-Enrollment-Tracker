@@ -4,6 +4,8 @@ Ideas for the next versions. If you want to take one on, open an issue first so 
 
 ## App
 
+- [ ] **Track the rest of open enrollment configuration**: eligibility rules, coverage types and levels, plan costs and rate tables, enrollment event rules, benefits business processes and carrier integrations. Each follows the existing provider, plan and group pattern.
+
 - [ ] **Keep `cycleId` in the URL after saves** so a browser refresh reloads the cycle instead of showing a Page Error.
 - [ ] **Approvals through a Workday business process.** Today Approver and Approved On are recorded fields. A custom Extend business process would route each item to an approver and stamp both fields on approval.
 - [ ] **Maker-checker warning** when the approver is the same worker as Assigned To.
