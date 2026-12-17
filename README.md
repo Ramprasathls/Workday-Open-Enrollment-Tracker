@@ -81,7 +81,7 @@ Ideas and known gaps are in [ROADMAP.md](ROADMAP.md): approvals through a busine
 
 ## Author
 
-**Ram Loganda**: Workday HCM and Benefits consultant moving into AI engineering.
+**Ram Loganda**
 [LinkedIn](https://www.linkedin.com/in/LINKEDIN_HANDLE) · [GitHub](https://github.com/Ramprasathls)
 
 Licensed under the [MIT License](LICENSE).
