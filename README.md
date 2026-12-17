@@ -10,6 +10,12 @@
 
 ▶️ **Watch the 8-minute demo on YouTube:** [Open Enrollment Tracker | Workday Extend + Claude via Workato MCP](https://youtu.be/Gg2GGcdNHLc)
 
+## Scope
+
+Open enrollment in Workday spans far more than one app can show: eligibility rules, coverage types and levels, plan costs and rate tables, enrollment event rules, the benefits business processes and carrier integrations. A production tracker would cover all of them, and building that is a team effort over many months.
+
+This personal project deliberately focuses on the three areas at the center of every annual renewal: **Benefits Providers**, **Benefit Groups** and **Benefits Plans**. They were enough to prove the full pattern end to end (data model, pages, security, live Workday data, file uploads and an AI assistant over MCP) while keeping the demo easy to follow. Each further area is the same pattern applied again, and the roadmap lists them.
+
 ## Architecture
 
 ![Architecture: benefits team and Claude both work on one Workday Extend app; Claude reaches it through a Workato MCP server and four skills calling the Extend REST data API](docs/images/architecture.png)
